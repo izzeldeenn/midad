@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { UserRound, BadgeCheck, ShieldCheck } from "lucide-react";
+import { UserRound, BadgeCheck, ShieldCheck, Palette } from "lucide-react";
 import { cn } from "@midad/ui";
 
 export function SettingsNav({
@@ -10,7 +10,7 @@ export function SettingsNav({
   labels,
 }: {
   locale: string;
-  labels: { profile: string; memberships: string; account: string };
+  labels: { profile: string; artworks: string; memberships: string; account: string };
 }) {
   const pathname = usePathname();
 
@@ -20,6 +20,12 @@ export function SettingsNav({
       label: labels.profile,
       icon: UserRound,
       match: "/settings/profile",
+    },
+    {
+      href: `/${locale}/settings/artworks`,
+      label: labels.artworks,
+      icon: Palette,
+      match: "/settings/artworks",
     },
     {
       href: `/${locale}/settings/memberships`,
@@ -42,7 +48,7 @@ export function SettingsNav({
     >
       {items.map((item) => {
         const Icon = item.icon;
-        const active = pathname === item.href || pathname.endsWith(item.match);
+        const active = pathname === item.href || pathname.includes(item.match);
         return (
           <Link
             key={item.href}

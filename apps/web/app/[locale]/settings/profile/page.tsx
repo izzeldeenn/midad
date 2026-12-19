@@ -7,6 +7,7 @@ import { getDictionary } from "@/lib/i18n/get-dictionary";
 import { getSession } from "@/lib/session";
 import { getAcademicTree } from "@/lib/academic";
 import { ProfileSettingsForm } from "@/components/settings/profile-form";
+import { ProfileImagesForm } from "@/components/settings/profile-images-form";
 
 export default async function ProfileSettingsPage({
   params,
@@ -55,12 +56,21 @@ export default async function ProfileSettingsPage({
       {query.onboarded ? <Alert variant="success">{dict.onboarding.saved}</Alert> : null}
       {query.updated ? <Alert variant="success">{t.updated}</Alert> : null}
 
-      <ProfileSettingsForm
-        locale={locale}
-        dict={dict}
-        tree={tree}
-        profile={session.profile}
-      />
+      <div className="space-y-6">
+        <ProfileImagesForm
+          locale={locale}
+          dict={dict}
+          displayName={session.profile.display_name}
+          avatarUrl={session.profile.avatar_url}
+          coverUrl={session.profile.cover_url}
+        />
+        <ProfileSettingsForm
+          locale={locale}
+          dict={dict}
+          tree={tree}
+          profile={session.profile}
+        />
+      </div>
     </div>
   );
 }

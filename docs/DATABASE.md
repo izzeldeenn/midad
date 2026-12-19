@@ -9,7 +9,9 @@ Migrations must run in order:
 1. `0001_identity_schema.sql` — extensions, enums, tables, indexes, shared triggers.
 2. `0002_roles_rls_functions.sql` — role catalogue, helper functions, RPCs, RLS policies, new-user trigger.
 3. `0003_storage.sql` — `avatars` bucket and storage policies.
-4. `seed.sql` — initial university/faculty/department data.
+4. `0004_artworks_schema.sql` — profile skills/links, artwork categories, artworks, media, tags, privacy enum, RLS and public read RPCs.
+5. `0005_artwork_storage.sql` — private `artworks` bucket and storage policies.
+6. `seed.sql` — initial university/faculty/department data (artwork categories are seeded inside migration `0004`).
 
 Use the Supabase SQL Editor or CLI (`supabase db push` / `supabase db reset`). Keep migrations idempotent where practical (`if not exists`, `create or replace`, `drop policy if exists`) and add new files for later changes.
 
@@ -17,8 +19,9 @@ Use the Supabase SQL Editor or CLI (`supabase db push` / `supabase db reset`). K
 
 - `membership_type`: `student`, `graduate`, `artist`, `educator`, `organization`.
 - `verification_status`: `pending`, `approved`, `rejected`.
+- `privacy_level`: `public`, `unlisted`, `private`.
 
-## Tables (Phase 1)
+## Tables (Phase 1 & 2)
 
 ### Academic structure
 
@@ -32,12 +35,22 @@ Use the Supabase SQL Editor or CLI (`supabase db push` / `supabase db reset`). K
 
 | Table | Key columns | Notes |
 | --- | --- | --- |
-| `profiles` | `id → auth.users` (PK, cascade), `username` unique, `display_name`, `bio`, `avatar_url`, `cover_url`, `locale`, academic FKs, `is_public`, `show_university`, timestamps | Username regex `^[a-z0-9_]{3,30}$`. Trigger validates that department → faculty → university match and auto-fills parents. Updated-at trigger. |
+| `profiles` | `id → auth.users` (PK, cascade), `username` unique, `display_name`, `bio`, `avatar_url`, `cover_url`, `locale`, academic FKs, `is_public`, `show_university`, `skills text[]`, `external_links jsonb`, timestamps | Username regex `^[a-z0-9_]{3,30}$`. Skills capped at 20; external links array capped at 6. Trigger validates that department → faculty → university match and auto-fills parents. Updated-at trigger. |
 | `memberships` | `id`, `user_id → profiles`, `type membership_type`, `is_primary`, `verified_at` | Unique `(user_id, type)`; partial unique index ensures one primary membership per user. |
 | `roles` | `id`, `slug` unique, names/descriptions | Seeded with 8 roles: member, verified_student, graduate, artist, educator, university_moderator, global_moderator, administrator. |
 | `user_roles` | `id`, `user_id`, `role_id`, `university_id` nullable, `granted_by`, `granted_at` | Unique index `(user_id, role_id, university_id) NULLS NOT DISTINCT`. `university_id` scopes university moderators. |
 | `verification_requests` | `id`, `user_id`, academic FKs, `academic_year`, `method`, `proof_url`, `note`, `status`, `reviewed_by`, `reviewed_at`, `review_note` | Partial unique index: one `pending` request per user. Trigger validates academic consistency. |
 | `audit_logs` | `id`, `actor_id → auth.users`, `action`, `entity_type`, `entity_id`, `metadata jsonb`, `created_at` | Admin read/insert; moderation RPC writes entries. |
+
+### Artworks & portfolio
+
+| Table | Key columns | Notes |
+| --- | --- | --- |
+| `artwork_categories` | `id`, `slug` unique, `name_ar`, `name_en`, descriptions, `sort_order` | Seeded with 10 categories: painting, drawing, graphic_design, interior_design, sculpture, photography, 3d_art, animation, crafts, other. |
+| `artworks` | `id`, `user_id → profiles` (cascade), `category_id → artwork_categories`, `title`, `description`, `year`, `materials`, `visibility privacy_level`, timestamps | Owner-only writes. Title 2–140, description ≤ 3000, materials ≤ 160, year 1000–2100. Updated-at trigger. |
+| `artwork_media` | `id`, `artwork_id → artworks` (cascade), `storage_path` unique, `position` | Up to 6 images enforced in the app/action; ordered by `position`. |
+| `tags` | `id`, `name` unique | Normalized lowercase; 1–30 chars. |
+| `artwork_tags` | `artwork_id → artworks`, `tag_id → tags`, PK `(artwork_id, tag_id)` | Cascade on both sides. |
 
 ### Relationships
 
@@ -66,7 +79,10 @@ Artwork/community/challenge/learning/marketplace tables are intentionally **not 
 | `can_moderate_university(uuid, uuid)` | Global staff or university moderator scoped to that university. |
 | `is_profile_public(uuid)` | Used by membership SELECT policy. |
 | `is_username_available(text)` | Signup-time availability check callable by anon/authenticated. |
-| `get_public_profile(text)` | Public profile read RPC; masks academic fields when `show_university = false`; only returns `is_public = true` profiles. |
+| `get_public_profile(text)` | Public profile read RPC; masks academic fields when `show_university = false`; only returns `is_public = true` profiles. Includes `skills` and `external_links`. |
+| `is_artwork_public(uuid)` | True when an artwork is public and its author profile is public. |
+| `can_access_artwork_media(text, text)` | Storage-policy helper mapping `{owner_id}/{artwork_id}/...` paths to accessible artworks: owner always, or public/unlisted on a public profile. |
+| `get_artwork_detail(uuid)` | Artwork detail read RPC returning category, author, ordered media paths and tag names; allows owner always, or public/unlisted works on public profiles. Used for direct share links and private previews. |
 | `set_my_memberships(membership_type[])` | Safely replaces unverified memberships, preserves verified ones, sets primary (prefers `student`). |
 | `review_verification_request(uuid, verification_status, text)` | Atomic moderator review: scope check, status update, grants `verified_student` role + verified student membership + official academic profile on approval, writes `audit_logs`. |
 
@@ -84,8 +100,13 @@ All `SECURITY DEFINER` functions pin `search_path = public, pg_temp` and have `E
 | `user_roles` | own or moderator | — | admin | admin |
 | `verification_requests` | own or scoped moderator | own `pending` only | via RPC only | — |
 | `audit_logs` | admin | admin | — | — |
+| `artwork_categories` | public read | — | admin | admin |
+| `artworks` | own, or public works on a public profile | own (`user_id = auth.uid()`) | own | own |
+| `artwork_media` | owner, or public artwork on a public profile | artwork owner | artwork owner | artwork owner |
+| `tags` | public read | any authenticated user | admin | admin |
+| `artwork_tags` | owner, or public artwork on a public profile | artwork owner | — | artwork owner |
 
-Storage: `avatars` bucket is public-read for signed-in/anon users; authenticated users can insert/update/delete only under `avatars/{auth.uid()}/...`. File size limit 5 MB; MIME types restricted to JPEG/PNG/WebP/AVIF.
+Storage: `avatars` bucket is public-read for signed-in/anon users; authenticated users can insert/update/delete only under `avatars/{auth.uid()}/...`. The `artworks` bucket is private; media paths follow `artworks/{auth.uid()}/{artwork_id}/{random}.webp` and are readable only when `can_access_artwork_media` allows it (owner always; public/unlisted media on public profiles). Both buckets cap files at 5 MB and restrict MIME types to JPEG/PNG/WebP/AVIF (the app also verifies file signatures and re-encodes to WebP via Sharp).
 
 ## Seed data
 
@@ -101,4 +122,9 @@ Storage: `avatars` bucket is public-read for signed-in/anon users; authenticated
 - [ ] A user cannot insert into `user_roles` or read others' roles.
 - [ ] A university moderator can review requests only for their university.
 - [ ] Duplicate pending verification requests are rejected by the partial unique index.
-- [ ] Deleting `auth.users` cascades to profile, memberships, user_roles, verification_requests.
+- [ ] Deleting `auth.users` cascades to profile, memberships, user_roles, verification_requests, artworks, artwork_media and artwork_tags.
+- [ ] Anon cannot select private/unlisted artworks directly or read another user's media metadata.
+- [ ] `get_artwork_detail` returns private works only to the owner and unlisted works only for public profiles.
+- [ ] A user cannot update/delete another user's artwork, media rows or storage objects.
+- [ ] `can_access_artwork_media` denies private works to non-owners and denies all works on private profiles to visitors.
+- [ ] Upload to the `artworks` bucket requires the path folder to match `auth.uid()` and an owned artwork id.

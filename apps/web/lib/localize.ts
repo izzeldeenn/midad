@@ -15,3 +15,15 @@ export function initials(name: string): string {
   const second = parts.length > 1 ? parts[1]?.[0] ?? "" : "";
   return (first + second).toUpperCase();
 }
+
+export function safeHttpUrl(value: string): string | null {
+  try {
+    const url = new URL(value);
+    if (url.protocol === "http:" || url.protocol === "https:") {
+      return url.toString();
+    }
+    return null;
+  } catch {
+    return null;
+  }
+}

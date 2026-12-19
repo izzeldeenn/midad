@@ -8,6 +8,11 @@ export const TABLES = {
   userRoles: "user_roles",
   verificationRequests: "verification_requests",
   auditLogs: "audit_logs",
+  artworkCategories: "artwork_categories",
+  artworks: "artworks",
+  artworkMedia: "artwork_media",
+  tags: "tags",
+  artworkTags: "artwork_tags",
 } as const;
 
 export type TableName = (typeof TABLES)[keyof typeof TABLES];

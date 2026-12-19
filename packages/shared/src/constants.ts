@@ -65,3 +65,18 @@ export const ALLOWED_IMAGE_MIME_TYPES = [
   "image/webp",
   "image/avif",
 ] as const;
+export type AllowedImageMimeType = (typeof ALLOWED_IMAGE_MIME_TYPES)[number];
+
+export const MAX_ARTWORK_IMAGES = 6;
+export const MAX_TAGS_PER_ARTWORK = 10;
+export const MAX_TAG_LENGTH = 24;
+export const MAX_SKILLS = 20;
+export const MAX_SKILL_LENGTH = 40;
+export const MAX_EXTERNAL_LINKS = 6;
+export const MAX_LINK_LABEL_LENGTH = 60;
+export const MAX_LINK_URL_LENGTH = 300;
+
+export interface ExternalLink {
+  label: string;
+  url: string;
+}

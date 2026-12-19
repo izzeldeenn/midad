@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import { getActionContext } from "@/lib/action-utils";
 import { getSession } from "@/lib/session";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { removeUserStorageFolders } from "@/lib/storage";
 import { formString, type FormState } from "@/lib/validation";
 
 export async function deleteAccountAction(
@@ -29,6 +30,8 @@ export async function deleteAccountAction(
   if (!admin) {
     return { status: "error", message: dict.errors.service_role_missing };
   }
+
+  await removeUserStorageFolders(admin, session.user.id);
 
   const { error } = await admin.auth.admin.deleteUser(session.user.id);
   if (error) {

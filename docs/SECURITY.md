@@ -20,7 +20,7 @@ Security is a launch gate, not a later hardening task. This document records the
 
 ## 3. Database security invariants
 
-- RLS enabled on every table in `public` (universities, faculties, departments, profiles, memberships, roles, user_roles, verification_requests, audit_logs).
+- RLS enabled on every table in `public` (universities, faculties, departments, profiles, memberships, roles, user_roles, verification_requests, audit_logs, artwork_categories, artworks, artwork_media, tags, artwork_tags).
 - `SECURITY DEFINER` functions pin `search_path = public, pg_temp`; `PUBLIC` execute is revoked and granted only to `anon`/`authenticated` where needed.
 - Users cannot self-assign roles or verified status:
   - `user_roles` writes are admin-only;
@@ -32,8 +32,13 @@ Security is a launch gate, not a later hardening task. This document records the
 
 ## 4. File uploads & storage
 
-- `avatars` bucket: 5 MB max, MIME allowlist (JPEG, PNG, WebP, AVIF), public read, authenticated write restricted to folder `{auth.uid()}/...`.
-- Artwork uploads (Phase 2) must additionally validate MIME by content, strip sensitive EXIF, generate thumbnails, cap file sizes, and use signed URLs for private content.
+- Accepted formats: JPEG, PNG, WebP and AVIF with a 5 MB limit (enforced in the app and on the storage buckets).
+- **Content validation:** every upload is checked against its declared MIME type, size and magic-byte signature before decoding with Sharp.
+- **Re-encoding & metadata stripping:** Sharp auto-orients, downsizes (artwork ≤ 2560px, avatar ≤ 1024px, cover ≤ 2400px) and re-encodes every image to WebP, discarding EXIF/XMP/IPTC metadata and invalid polyglot payloads.
+- `avatars` bucket: public read, authenticated write restricted to folder `{auth.uid()}/...`.
+- `artworks` bucket: private. Path layout `{auth.uid()}/{artwork_id}/{random}.webp`. Storage `SELECT` is allowed only through the `can_access_artwork_media` helper: owner always, or `public`/`unlisted` works on public profiles; `INSERT` additionally requires the path's artwork id to belong to `auth.uid()`. Media is delivered to pages using short-lived signed URLs (1 hour).
+- `artwork_media` and `artwork_tags` RLS mirrors artwork visibility (only public artworks on public profiles are readable by visitors; owners see all their rows).
+- Deletion of artworks removes DB rows and attempts storage cleanup; account deletion cleans both avatars and artworks folders before removing the auth user.
 
 ## 5. Error handling & data exposure
 
@@ -44,10 +49,11 @@ Security is a launch gate, not a later hardening task. This document records the
 
 ## 6. Privacy controls
 
-- Users can set `is_public = false` to hide their profile from public pages/APIs (owners still see a private preview).
+- Users can set `is_public = false` to hide their profile from public pages/APIs (owners still see a private preview); artwork galleries and `get_artwork_detail` also require a public profile for non-owners.
 - Users can set `show_university = false`; `get_public_profile` returns null academic fields and the UI shows a hidden notice.
-- Account data export: `GET /api/account/export` returns JSON for the authenticated user (profile, memberships, roles, verification requests), `Cache-Control: no-store`.
-- Account deletion: requires typing `DELETE`, uses the server-side service role to remove the auth user; FK cascades remove profile, memberships, roles assignments and verification requests. Storage cleanup is a documented follow-up.
+- Per-artwork privacy: `public` (portfolio + shareable), `unlisted` (hidden from portfolio, direct link only) and `private` (owner only). `get_artwork_detail` and the storage helper enforce these rules server-side.
+- Account data export: `GET /api/account/export` returns JSON for the authenticated user (profile, memberships, roles, verification requests, artworks with media and tags), `Cache-Control: no-store`.
+- Account deletion: requires typing `DELETE`, cleans the user's avatar/artwork storage folders and uses the server-side service role to remove the auth user; FK cascades remove profile, memberships, roles assignments, verification requests, artworks, media links and artwork/tag links.
 - Analytics: none beyond Supabase/database operations. No trackers, no ad networks, no data sale.
 
 ## 7. Launch checklist (from the foundation spec)
@@ -56,7 +62,7 @@ Security is a launch gate, not a later hardening task. This document records the
 - [x] Service role key never in browser code.
 - [x] Ownership checked for every mutation (RLS + actions).
 - [ ] Rate limiting for signup, comments and voting (Supabase Auth limits + edge/application layer).
-- [x] File upload protections for the avatars bucket; extend for artworks in Phase 2.
+- [x] File upload protections and private signed-URL storage for the avatars and artworks buckets (MIME/signature/size validation, Sharp re-encoding with EXIF stripping).
 - [ ] Spam protection and reporting workflow (community phase).
 - [x] Administrative actions recorded in `audit_logs` (verification review now; extend to all admin mutations).
 - [ ] Backups and restore drill.

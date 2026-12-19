@@ -5,9 +5,11 @@ import {
   BadgeCheck,
   Building2,
   CalendarDays,
+  ExternalLink as ExternalLinkIcon,
   GraduationCap,
-  Image as ImageIcon,
   Pencil,
+  Plus,
+  Sparkles,
   UserRound,
 } from "lucide-react";
 import {
@@ -19,7 +21,7 @@ import {
   CardTitle,
   buttonVariants,
 } from "@midad/ui";
-import type { MembershipType } from "@midad/shared";
+import type { ExternalLink, MembershipType } from "@midad/shared";
 import {
   formatDate,
   isLocale,
@@ -27,10 +29,17 @@ import {
 } from "@/lib/i18n/config";
 import { getDictionary } from "@/lib/i18n/get-dictionary";
 import { getSession } from "@/lib/session";
-import { localizedName } from "@/lib/localize";
+import { localizedName, safeHttpUrl } from "@/lib/localize";
 import { createClient } from "@/lib/supabase/server";
+import { ARTWORK_LIST_SELECT, mapArtworkRow } from "@/lib/artworks";
+import { getSignedMediaUrls } from "@/lib/storage";
 import { Avatar } from "@/components/ui/avatar";
 import { SetupNotice } from "@/components/ui/setup-notice";
+import { CopyLinkButton } from "@/components/ui/copy-link-button";
+import {
+  PortfolioGallery,
+  type PortfolioArtwork,
+} from "@/components/artworks/portfolio-gallery";
 
 interface PublicProfileView {
   id: string;
@@ -46,6 +55,8 @@ interface PublicProfileView {
   academic_year: string | null;
   show_university: boolean;
   is_public: boolean;
+  skills: string[] | null;
+  external_links: ExternalLink[] | null;
   created_at: string;
   updated_at: string;
 }
@@ -136,7 +147,12 @@ export default async function PublicProfilePage({
       | Omit<PublicProfileView, "is_public">
       | undefined;
     if (row) {
-      profile = { ...row, is_public: true };
+      profile = {
+        ...row,
+        is_public: true,
+        skills: row.skills ?? null,
+        external_links: row.external_links ?? null,
+      };
     }
   }
 
@@ -160,8 +176,13 @@ export default async function PublicProfilePage({
     );
   }
 
-  const [membershipsRes, universityRes, facultyRes, departmentRes] =
-    await Promise.all([
+  const [
+    membershipsRes,
+    universityRes,
+    facultyRes,
+    departmentRes,
+    artworksRes,
+  ] = await Promise.all([
       session.supabase
         .from("memberships")
         .select("type, is_primary, verified_at")
@@ -188,6 +209,11 @@ export default async function PublicProfilePage({
             .eq("id", profile.department_id)
             .maybeSingle()
         : Promise.resolve({ data: null }),
+      session.supabase
+        .from("artworks")
+        .select(ARTWORK_LIST_SELECT)
+        .eq("user_id", profile.id)
+        .order("created_at", { ascending: false }),
     ]);
 
   const memberships = (membershipsRes.data ?? []) as Array<{
@@ -199,6 +225,45 @@ export default async function PublicProfilePage({
   const faculty = facultyRes.data as NamedRow | null;
   const department = departmentRes.data as NamedRow | null;
   const hasAcademic = Boolean(university || faculty || department);
+
+  const rawArtworkRows = Array.isArray(artworksRes.data) ? artworksRes.data : [];
+  const mappedArtworks = rawArtworkRows
+    .map(mapArtworkRow)
+    .filter((item) => isOwner || item.visibility === "public");
+  const coverPaths = mappedArtworks
+    .map((item) => item.media[0]?.storage_path)
+    .filter((path): path is string => Boolean(path));
+  const artworkUrls = await getSignedMediaUrls(session.supabase, coverPaths);
+  const portfolioItems: PortfolioArtwork[] = mappedArtworks.map((item) => {
+    const coverPath = item.media[0]?.storage_path;
+    return {
+      id: item.id,
+      title: item.title,
+      description: item.description,
+      year: item.year,
+      materials: item.materials,
+      visibility: item.visibility,
+      categorySlug: item.category?.slug ?? null,
+      categoryNameAr: item.category?.name_ar ?? null,
+      categoryNameEn: item.category?.name_en ?? null,
+      tags: item.tags,
+      coverUrl: coverPath ? (artworkUrls[coverPath] ?? null) : null,
+      created_at: item.created_at,
+    };
+  });
+
+  const skills = Array.isArray(profile.skills) ? profile.skills : [];
+  const externalLinks = (Array.isArray(profile.external_links)
+    ? profile.external_links
+    : []
+  )
+    .map((link) => {
+      if (!link || typeof link !== "object") return null;
+      const label = typeof link.label === "string" ? link.label.trim() : "";
+      const url = typeof link.url === "string" ? safeHttpUrl(link.url) : null;
+      return label && url ? { label, url } : null;
+    })
+    .filter((link): link is { label: string; url: string } => Boolean(link));
 
   return (
     <div className="mx-auto max-w-5xl px-4 py-10 sm:px-6 lg:py-14">
@@ -289,27 +354,32 @@ export default async function PublicProfilePage({
           </Card>
 
           <Card>
-            <CardHeader>
+            <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-3">
               <CardTitle>{t.portfolioTitle}</CardTitle>
-            </CardHeader>
-            <CardContent>
-              <div className="flex flex-col items-center rounded-2xl border border-dashed border-[var(--border-strong)] bg-[var(--muted)]/30 px-6 py-12 text-center">
-                <span className="inline-flex size-14 items-center justify-center rounded-2xl bg-[var(--card)] text-[var(--muted-foreground)] shadow-sm">
-                  <ImageIcon className="size-7" aria-hidden="true" />
-                </span>
-                <h3 className="mt-4 font-bold">{t.portfolioEmptyTitle}</h3>
-                <p className="mt-1.5 max-w-sm text-sm leading-7 text-[var(--muted-foreground)]">
-                  {t.portfolioEmptyBody}
-                </p>
+              <div className="flex flex-wrap items-center gap-2">
+                <CopyLinkButton
+                  path={`/${locale}/u/${profile.username}`}
+                  label={t.shareProfile}
+                  copiedLabel={t.shareCopied}
+                />
                 {isOwner ? (
                   <Link
-                    href={`/${locale}/settings/profile`}
-                    className={`${buttonVariants({ size: "sm" })} mt-5`}
+                    href={`/${locale}/settings/artworks/new`}
+                    className={buttonVariants({ size: "sm" })}
                   >
+                    <Plus aria-hidden="true" />
                     {t.portfolioOwnCta}
                   </Link>
                 ) : null}
               </div>
+            </CardHeader>
+            <CardContent>
+              <PortfolioGallery
+                locale={locale}
+                dict={dict}
+                items={portfolioItems}
+                isOwner={isOwner}
+              />
             </CardContent>
           </Card>
         </div>
@@ -352,6 +422,60 @@ export default async function PublicProfilePage({
               )}
             </CardContent>
           </Card>
+
+          <Card>
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2 text-base">
+                <Sparkles className="size-4 text-[var(--primary)]" aria-hidden="true" />
+                {t.skillsTitle}
+              </CardTitle>
+            </CardHeader>
+            <CardContent>
+              {skills.length > 0 ? (
+                <div className="flex flex-wrap gap-2">
+                  {skills.map((skill) => (
+                    <Badge key={skill} variant="secondary">
+                      {skill}
+                    </Badge>
+                  ))}
+                </div>
+              ) : (
+                <p className="text-sm text-[var(--muted-foreground)]">
+                  {t.noSkills}
+                </p>
+              )}
+            </CardContent>
+          </Card>
+
+          {externalLinks.length > 0 ? (
+            <Card>
+              <CardHeader>
+                <CardTitle className="flex items-center gap-2 text-base">
+                  <ExternalLinkIcon className="size-4 text-[var(--primary)]" aria-hidden="true" />
+                  {t.linksTitle}
+                </CardTitle>
+              </CardHeader>
+              <CardContent className="space-y-2.5">
+                {externalLinks.map((link) => (
+                  <a
+                    key={`${link.label}-${link.url}`}
+                    href={link.url}
+                    target="_blank"
+                    rel="noopener noreferrer nofollow"
+                    className="flex items-center justify-between gap-2 rounded-lg border border-[var(--border)] px-3 py-2 text-sm transition-colors hover:bg-[var(--muted)]"
+                  >
+                    <span className="min-w-0 truncate font-medium">
+                      {link.label}
+                    </span>
+                    <ExternalLinkIcon
+                      className="size-3.5 shrink-0 text-[var(--muted-foreground)]"
+                      aria-hidden="true"
+                    />
+                  </a>
+                ))}
+              </CardContent>
+            </Card>
+          ) : null}
 
           <Card>
             <CardContent className="flex items-center gap-2.5 px-6 py-4 text-sm text-[var(--muted-foreground)]">

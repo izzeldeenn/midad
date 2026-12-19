@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState } from "react";
+import { useActionState, useState } from "react";
 import {
   Alert,
   Button,
@@ -14,7 +14,14 @@ import {
   Select,
   Textarea,
 } from "@midad/ui";
-import { locales } from "@midad/shared";
+import {
+  locales,
+  MAX_EXTERNAL_LINKS,
+  MAX_LINK_LABEL_LENGTH,
+  MAX_LINK_URL_LENGTH,
+  MAX_SKILLS,
+  type ExternalLink,
+} from "@midad/shared";
 import type { Locale } from "@/lib/i18n/config";
 import { localeLabels } from "@/lib/i18n/config";
 import type { Dictionary } from "@/lib/i18n/types";
@@ -40,6 +47,32 @@ export function ProfileSettingsForm({
     initialFormState,
   );
   const t = dict.settings.profile;
+  const [links, setLinks] = useState<ExternalLink[]>(() =>
+    profile.external_links && profile.external_links.length > 0
+      ? profile.external_links
+      : [{ label: "", url: "" }],
+  );
+
+  function updateLink(index: number, field: keyof ExternalLink, value: string) {
+    setLinks((current) =>
+      current.map((link, i) => (i === index ? { ...link, [field]: value } : link)),
+    );
+  }
+
+  function addLink() {
+    setLinks((current) =>
+      current.length >= MAX_EXTERNAL_LINKS
+        ? current
+        : [...current, { label: "", url: "" }],
+    );
+  }
+
+  function removeLink(index: number) {
+    setLinks((current) => {
+      const next = current.filter((_, i) => i !== index);
+      return next.length > 0 ? next : [{ label: "", url: "" }];
+    });
+  }
 
   return (
     <form action={formAction} className="space-y-6">
@@ -98,6 +131,19 @@ export function ProfileSettingsForm({
             />
           </Field>
 
+          <Field
+            label={t.skillsLabel}
+            htmlFor="profile-skills"
+            hint={t.skillsHint}
+          >
+            <Input
+              id="profile-skills"
+              name="skills"
+              defaultValue={(profile.skills ?? []).slice(0, MAX_SKILLS).join(", ")}
+              placeholder={t.skillsPlaceholder}
+            />
+          </Field>
+
           <div className="grid gap-5 sm:grid-cols-2">
             <Field
               label={t.language}
@@ -151,6 +197,64 @@ export function ProfileSettingsForm({
             initialFacultyId={profile.faculty_id}
             initialDepartmentId={profile.department_id}
           />
+        </CardContent>
+      </Card>
+
+      <Card>
+        <CardHeader>
+          <CardTitle>{t.linksTitle}</CardTitle>
+          <p className="text-sm leading-relaxed text-[var(--muted-foreground)]">
+            {t.linksHint}
+          </p>
+        </CardHeader>
+        <CardContent className="space-y-4">
+          {links.map((link, index) => (
+            <div
+              key={index}
+              className="grid gap-3 rounded-xl border border-[var(--border)] p-3 sm:grid-cols-[1fr_1.4fr_auto] sm:items-end"
+            >
+              <Field label={t.linkLabel} htmlFor={`link-label-${index}`}>
+                <Input
+                  id={`link-label-${index}`}
+                  name="linkLabel"
+                  value={link.label}
+                  onChange={(event) =>
+                    updateLink(index, "label", event.target.value)
+                  }
+                  placeholder={t.linkLabelPlaceholder}
+                  maxLength={MAX_LINK_LABEL_LENGTH}
+                />
+              </Field>
+              <Field label={t.linkUrl} htmlFor={`link-url-${index}`}>
+                <Input
+                  id={`link-url-${index}`}
+                  name="linkUrl"
+                  dir="ltr"
+                  className="text-start"
+                  value={link.url}
+                  onChange={(event) =>
+                    updateLink(index, "url", event.target.value)
+                  }
+                  placeholder={t.linkUrlPlaceholder}
+                  maxLength={MAX_LINK_URL_LENGTH}
+                />
+              </Field>
+              <Button
+                type="button"
+                variant="ghost"
+                size="sm"
+                onClick={() => removeLink(index)}
+                className="mb-0.5"
+              >
+                {t.removeLink}
+              </Button>
+            </div>
+          ))}
+          {links.length < MAX_EXTERNAL_LINKS ? (
+            <Button type="button" variant="outline" size="sm" onClick={addLink}>
+              {t.addLink}
+            </Button>
+          ) : null}
         </CardContent>
       </Card>
 

@@ -6,7 +6,7 @@ Guidelines for AI coding agents and contributors working in this repository.
 
 - **مِداد / MIDĀD** is an independent, open-source digital community for art students, graduates and artists.
 - The canonical product, UX, architecture and roadmap specification is [`docs/PRODUCT_SPEC.md`](docs/PRODUCT_SPEC.md). Read it before making product decisions.
-- Current implementation covers Phase 0 (foundation) + Phase 1 (Core Foundation). Do not jump ahead to P1/P2 modules (artworks, feed, challenges, learning, marketplace) without an explicit request; prepare migrations and docs incrementally instead of creating every table at once.
+- Current implementation covers Phase 0 (foundation) + Phase 1 (Core Foundation) + Phase 2 (Profiles & Portfolio: artworks, media, categories, tags, privacy, storage). Do not jump ahead to Phase 3+ modules (feed, challenges, learning, marketplace) without an explicit request; prepare migrations and docs incrementally instead of creating every table at once.
 - Default locale is Arabic (`ar`, RTL). English (`en`, LTR) is a first-class supported locale.
 
 ## Stack & commands

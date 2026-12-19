@@ -1,5 +1,25 @@
 import { z } from "zod";
-import { locales, MEMBERSHIP_TYPES } from "./constants";
+import {
+  locales,
+  MEMBERSHIP_TYPES,
+  PRIVACY_LEVELS,
+  MAX_ARTWORK_IMAGES,
+  MAX_TAGS_PER_ARTWORK,
+  MAX_TAG_LENGTH,
+  MAX_SKILLS,
+  MAX_SKILL_LENGTH,
+  MAX_EXTERNAL_LINKS,
+  MAX_LINK_LABEL_LENGTH,
+  MAX_LINK_URL_LENGTH,
+} from "./constants";
+
+const UUID_PATTERN =
+  /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+
+export const uuidSchema = z
+  .string()
+  .trim()
+  .regex(UUID_PATTERN, { message: "invalid_input" });
 
 export const usernameSchema = z
   .string()
@@ -63,6 +83,30 @@ export const onboardingSchema = z.object({
     .transform((value) => (value ? value : null)),
 });
 
+export const externalLinkSchema = z.object({
+  label: z
+    .string()
+    .trim()
+    .min(1, { message: "link_label_required" })
+    .max(MAX_LINK_LABEL_LENGTH, { message: "link_label_long" }),
+  url: z
+    .string()
+    .trim()
+    .min(1, { message: "link_url_required" })
+    .max(MAX_LINK_URL_LENGTH, { message: "link_url_long" })
+    .refine(
+      (value) => {
+        try {
+          const url = new URL(value);
+          return url.protocol === "http:" || url.protocol === "https:";
+        } catch {
+          return false;
+        }
+      },
+      { message: "link_url_invalid" },
+    ),
+});
+
 export const profileSchema = z.object({
   displayName: z
     .string()
@@ -89,7 +133,77 @@ export const profileSchema = z.object({
   locale: localeSchema,
   isPublic: z.boolean().optional(),
   showUniversity: z.boolean().optional(),
+  skills: z
+    .array(
+      z
+        .string()
+        .trim()
+        .min(1, { message: "skill_invalid" })
+        .max(MAX_SKILL_LENGTH, { message: "skill_too_long" }),
+    )
+    .max(MAX_SKILLS, { message: "skills_too_many" })
+    .optional()
+    .default([]),
+  externalLinks: z
+    .array(externalLinkSchema)
+    .max(MAX_EXTERNAL_LINKS, { message: "links_too_many" })
+    .optional()
+    .default([]),
 });
+
+export const artworkSchema = z.object({
+  title: z
+    .string()
+    .trim()
+    .min(2, { message: "artwork_title_short" })
+    .max(140, { message: "artwork_title_long" }),
+  description: z
+    .string()
+    .trim()
+    .max(3000, { message: "artwork_description_long" })
+    .optional()
+    .transform((value) => value || null),
+  categoryId: z
+    .string()
+    .trim()
+    .regex(UUID_PATTERN, { message: "artwork_category_invalid" }),
+  year: z
+    .number()
+    .int({ message: "artwork_year_invalid" })
+    .min(1000, { message: "artwork_year_invalid" })
+    .max(2100, { message: "artwork_year_invalid" })
+    .nullable()
+    .optional()
+    .default(null),
+  materials: z
+    .string()
+    .trim()
+    .max(160, { message: "artwork_materials_long" })
+    .optional()
+    .transform((value) => value || null),
+  visibility: z.enum(PRIVACY_LEVELS),
+  tags: z
+    .array(
+      z
+        .string()
+        .trim()
+        .min(1, { message: "tag_invalid" })
+        .max(MAX_TAG_LENGTH, { message: "tag_too_long" }),
+    )
+    .max(MAX_TAGS_PER_ARTWORK, { message: "tags_too_many" })
+    .optional()
+    .default([]),
+});
+
+export const artworkIdSchema = z
+  .string()
+  .trim()
+  .regex(UUID_PATTERN, { message: "artwork_not_found" });
+
+export const artworkFilesCountSchema = z
+  .number()
+  .int()
+  .max(MAX_ARTWORK_IMAGES, { message: "artwork_images_max" });
 
 export const forgotPasswordSchema = z.object({
   email: emailSchema,
@@ -124,4 +238,23 @@ export function normalizeUsernameHandle(raw: string): string {
     .replace(/^_+|_+$/g, "")
     .slice(0, 30);
   return cleaned.length >= 3 ? cleaned : `artist_${cleaned || "midad"}`.slice(0, 30);
+}
+
+export function parseCommaList(raw: string): string[] {
+  return raw
+    .split(/[,،\n]/)
+    .map((item) => item.trim())
+    .filter((item) => item.length > 0);
+}
+
+export function normalizeTagList(values: string[]): string[] {
+  const seen = new Set<string>();
+  const result: string[] = [];
+  for (const value of values) {
+    const tag = value.trim().replace(/\s+/g, " ").toLowerCase();
+    if (!tag || seen.has(tag)) continue;
+    seen.add(tag);
+    result.push(tag);
+  }
+  return result;
 }

@@ -27,7 +27,7 @@ apps/web/modules/*/actions.ts  (Server Actions)
 Supabase
    ├── Auth (email/password, confirm, recovery)
    ├── PostgreSQL + RLS + SECURITY DEFINER RPCs
-   └── Storage (avatars bucket, per-user folder policies)
+   └── Storage (avatars public bucket, artworks private bucket, per-user folder policies)
 ```
 
 ## 2. Monorepo layout
@@ -64,10 +64,14 @@ apps/web/app/
     ├── onboarding/page.tsx         # Protected: memberships + academic profile
     ├── settings/
     │   ├── layout.tsx              # Protected + settings navigation
-    │   ├── profile/page.tsx
+    │   ├── profile/page.tsx        # Profile info, avatar/cover, skills & links
+    │   ├── artworks/page.tsx       # Manage own artworks
+    │   ├── artworks/new/page.tsx
+    │   ├── artworks/[id]/edit/page.tsx
     │   ├── memberships/page.tsx
     │   └── account/page.tsx
-    ├── u/[username]/page.tsx       # Public profile (privacy-aware)
+    ├── u/[username]/page.tsx       # Public profile + filterable portfolio gallery
+    ├── artworks/[id]/page.tsx      # Artwork detail (privacy-aware, shareable)
     ├── admin/page.tsx              # Protected: moderators & admins
     ├── feed/page.tsx               # Phase 3 preview
     ├── challenges/page.tsx         # Phase 5 preview
@@ -81,11 +85,12 @@ apps/web/app/
 | --- | --- | --- |
 | Auth | `modules/auth/actions.ts` | login, register, forgot/reset password, sign out |
 | Onboarding | `modules/onboarding/actions.ts` | memberships + academic affiliation |
-| Settings | `modules/settings/actions.ts` | profile update, memberships, verification request |
-| Account | `modules/account/actions.ts` | permanent account deletion via service role |
+| Settings | `modules/settings/actions.ts` | profile update, avatar/cover upload, memberships, verification request |
+| Artworks | `modules/artworks/actions.ts` | artwork create/update/delete, multi-image processing & upload, media cleanup, tags |
+| Account | `modules/account/actions.ts` | permanent account deletion via service role + storage cleanup |
 | Administration | `modules/admin/actions.ts` | verification review RPC |
 
-Future modules (`artworks`, `community`, `challenges`, `learning`, `marketplace`, etc.) should follow the same pattern: UI in `components/<module>`, server actions in `modules/<module>`, data types in `packages/database`, schema in sequential migrations.
+Artwork UI lives in `components/artworks` (`ArtworkForm`, `PortfolioGallery`, `ArtworkViewer`, `DeleteArtworkButton`); image validation, re-encoding and signed URL helpers live in `lib/storage.ts`. Future modules (`community`, `challenges`, `learning`, `marketplace`, etc.) follow the same pattern: UI in `components/<module>`, server actions in `modules/<module>`, data types in `packages/database`, schema in sequential migrations.
 
 ## 4. Internationalisation
 
@@ -123,7 +128,9 @@ Future modules (`artworks`, `community`, `challenges`, `learning`, `marketplace`
   - direct membership insert is limited to `verified_at is null`;
   - membership updates are performed by `set_my_memberships` RPC, which preserves verified rows and only touches unverified ones;
   - `user_roles` writes are admin-only; verification approval is an atomic RPC that also writes an audit log.
-- Public profile artwork gallery is intentionally a Phase 2 placeholder.
+- Profile privacy levels: `public` works appear in the public portfolio and can be shared; `unlisted` works are hidden from the portfolio but readable via a direct link; `private` works are visible only to the owner. Public/unlisted media on public profiles is served through short-lived signed URLs from the private `artworks` bucket; direct RLS table queries never expose private/unlisted works to other users.
+- Artwork search/category filtering happens client-side over the viewer-visible subset (RLS-filtered); a dedicated search index can replace it when the catalogue grows.
+- Image uploads are validated by declared MIME, file signature and size, then auto-oriented, resized and re-encoded to WebP with Sharp (stripping EXIF/XMP/IPTC) before storage.
 
 ## 7. Design system
 
@@ -142,7 +149,8 @@ Future modules (`artworks`, `community`, `challenges`, `learning`, `marketplace`
 
 ## 9. Known limitations / next steps
 
-- Artwork uploads, portfolio galleries, feed, challenges, learning, marketplace are not implemented yet (roadmap phases 2–6).
+- Feed, challenges, learning and marketplace are not implemented yet (roadmap phases 3–6); they render coming-soon previews.
+- Uploaded artwork images are re-encoded as WebP and capped at 2560px (no separate thumbnail variants yet; browsers size the originals).
 - Verification uploads (`proof_url`) are schema-ready but no file upload UI yet; method is manual/student card with reviewer confirmation.
-- Email change flow, avatar upload UI, rate limiting, CSP, and service worker offline support are planned for the launch-preparation phase.
+- Email change flow, rate limiting, CSP, and service worker offline support are planned for the launch-preparation phase.
 - Admin university/faculty/department CRUD UI is not built; seed data can be edited via SQL until an admin module is added.

@@ -18,8 +18,13 @@ export async function GET() {
     return NextResponse.json({ error: "not_authenticated" }, { status: 401 });
   }
 
-  const [profileRes, membershipsRes, rolesRes, verificationRes] =
-    await Promise.all([
+  const [
+    profileRes,
+    membershipsRes,
+    rolesRes,
+    verificationRes,
+    artworksRes,
+  ] = await Promise.all([
       supabase.from("profiles").select("*").eq("id", user.id).maybeSingle(),
       supabase
         .from("memberships")
@@ -37,6 +42,13 @@ export async function GET() {
         )
         .eq("user_id", user.id)
         .order("created_at", { ascending: false }),
+      supabase
+        .from("artworks")
+        .select(
+          "id, category_id, title, description, year, materials, visibility, created_at, updated_at, artwork_categories(slug, name_ar, name_en), artwork_media(storage_path, position), artwork_tags(tags(name))",
+        )
+        .eq("user_id", user.id)
+        .order("created_at", { ascending: false }),
     ]);
 
   const payload = {
@@ -50,6 +62,7 @@ export async function GET() {
     memberships: membershipsRes.data ?? [],
     roles: rolesRes.data ?? [],
     verification_requests: verificationRes.data ?? [],
+    artworks: artworksRes.data ?? [],
   };
 
   return new NextResponse(JSON.stringify(payload, null, 2), {

@@ -1,7 +1,12 @@
-import type { MembershipType, UserRole } from "@midad/shared";
+import type {
+  ExternalLink,
+  MembershipType,
+  PrivacyLevel,
+  UserRole,
+} from "@midad/shared";
 
 /**
- * Hand-written row types for the Phase 1 schema.
+ * Hand-written row types for the Phase 1 & 2 schema.
  * They can later be replaced by `supabase gen types typescript` output.
  */
 
@@ -48,6 +53,8 @@ export interface ProfileRow {
   academic_year: string | null;
   is_public: boolean;
   show_university: boolean;
+  skills: string[];
+  external_links: ExternalLink[];
   created_at: string;
   updated_at: string;
 }
@@ -103,6 +110,50 @@ export interface AuditLogRow {
   entity_type: string;
   entity_id: string | null;
   metadata: Record<string, unknown>;
+  created_at: string;
+}
+
+export interface ArtworkCategoryRow {
+  id: string;
+  slug: string;
+  name_ar: string;
+  name_en: string;
+  description_ar: string | null;
+  description_en: string | null;
+  sort_order: number;
+  created_at: string;
+}
+
+export interface ArtworkRow {
+  id: string;
+  user_id: string;
+  category_id: string;
+  title: string;
+  description: string | null;
+  year: number | null;
+  materials: string | null;
+  visibility: PrivacyLevel;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface ArtworkMediaRow {
+  id: string;
+  artwork_id: string;
+  storage_path: string;
+  position: number;
+  created_at: string;
+}
+
+export interface TagRow {
+  id: string;
+  name: string;
+  created_at: string;
+}
+
+export interface ArtworkTagRow {
+  artwork_id: string;
+  tag_id: string;
   created_at: string;
 }
 

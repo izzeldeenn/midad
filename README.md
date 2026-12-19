@@ -4,7 +4,7 @@
 An independent, open-source digital community for art students, graduates and artists.
 
 - **الوثيقة المرجعية الكاملة:** [`docs/PRODUCT_SPEC.md`](docs/PRODUCT_SPEC.md) (التأسيس + PRD + التصميم التقني + خطة التنفيذ)
-- **الحالة الحالية:** المرحلة صفر (التأسيس) + المرحلة الأولى (Core Foundation) — انظر [الخريطة](#الخريطة-الحالية)
+- **الحالة الحالية:** المرحلة صفر (التأسيس) + المرحلة الأولى (Core Foundation) + المرحلة الثانية (Profiles & Portfolio) — انظر [الخريطة](#الخريطة-الحالية)
 
 ---
 
@@ -35,7 +35,7 @@ An independent, open-source digital community for art students, graduates and ar
 | المكونات | حزمة `@midad/ui` مشتركة + أنماط design tokens في `globals.css` |
 | الخلفية | Next.js Server Actions · Route Handlers |
 | البيانات والمصادقة | Supabase · PostgreSQL · Supabase Auth · Row Level Security |
-| التخزين | Supabase Storage (bucket `avatars` مع سياسات للمجلد الخاص بكل مستخدم) |
+| التخزين | Supabase Storage (bucket `avatars` عام و`artworks` خاص بسياسات لكل مستخدم وروابط موقعة) + Sharp لإعادة ترميز الصور |
 | الترجمة | العربية (RTL) والإنجليزية (LTR) عبر ملفات `messages/ar.json` و `messages/en.json` |
 | الجودة | ESLint · TypeScript strict · GitHub Actions CI |
 
@@ -89,9 +89,12 @@ npm install
 1. `supabase/migrations/0001_identity_schema.sql`
 2. `supabase/migrations/0002_roles_rls_functions.sql`
 3. `supabase/migrations/0003_storage.sql`
-4. `supabase/seed.sql`
+4. `supabase/migrations/0004_artworks_schema.sql`
+5. `supabase/migrations/0005_artwork_storage.sql`
+6. `supabase/seed.sql`
 
 أو نفّذ الملف المجمّع `supabase/apply_all.sql` مرة واحدة في SQL Editor على مشروع جديد.
+إذا كنت طبّقت المرحلة الأولى سابقًا، نفّذ فقط `supabase/apply_phase2.sql` (يضم الترحيلين 0004 و0005).
 
 أو باستخدام Supabase CLI:
 
@@ -185,10 +188,20 @@ on conflict do nothing;
 - [x] لوحة إدارة أولية: إحصائيات، مراجعة طلبات التوثيق (قبول/رفض + منح الدور)، سجل تدقيق، الأدوار.
 - [x] Seed لجامعة حلوان و3 كليات وأقسامها (قابلة للتعديل والإضافة).
 
+### المرحلة الثانية — Profiles & Portfolio
+
+- [x] إعدادات الملف: رفع صورة شخصية وغلاف، المهارات والبرامج، الروابط الخارجية، إعدادات الخصوصية.
+- [x] جدول تصنيفات الأعمال الفنية (10 تصنيفات: تصوير، رسم، تصميم جرافيكي، تصميم داخلي، نحت، تصوير فوتوغرافي، فن ثلاثي الأبعاد، رسوم متحركة، حرف فنية، أخرى).
+- [x] إدارة الأعمال الفنية: عنوان، وصف، تصنيف، سنة، خامات/أدوات، وسوم، من صورة إلى 6 صور، إنشاء/تعديل/حذف.
+- [x] معالجة الصور على الخادم: تحقق من نوع MIME وتوقيع الملف والحجم (5MB)، إعادة ترميز WebP عبر Sharp مع تصحيح الاتجاه وإزالة بيانات EXIF/XMP/IPTC.
+- [x] مستويات الخصوصية: عام / غير مدرج / خاص، مع RLS على الجداول وbucket `artworks` خاص وروابط موقعة مؤقتة للصور.
+- [x] معرض الأعمال في الملف العام `/{locale}/u/{username}` مع بحث وتصفية بالتصنيف، وصفحة تفصيلية للعمل `/{locale}/artworks/{id}` ورابط مشاركة.
+- [x] صفحة إدارة الأعمال في الإعدادات `/{locale}/settings/artworks` مع نماذج إنشاء وتعديل وحذف.
+- [x] تحديث تصدير البيانات وحذف الحساب ليشملا الأعمال الفنية وتنظيف ملفات التخزين.
+
 ### الخطوة التالية
 
-- **المرحلة الثانية:** رفع الأعمال الفنية ومعارض Portfolio وإعدادات الخصوصية المتقدمة.
-- ثم **المرحلة الثالثة:** Community Feed والتفاعلات والبحث والإبلاغ.
+- **المرحلة الثالثة:** Community Feed والمنشورات والتعليقات والتفاعلات والمتابعة والحفظ والبحث والإبلاغ وأدوات الإشراف.
 
 انظر [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) و [docs/DATABASE.md](docs/DATABASE.md) للتفاصيل.
 

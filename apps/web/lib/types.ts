@@ -1,1 +1,16 @@
-export type { ProfileRow, MembershipRow, UniversityRow, FacultyRow, DepartmentRow, VerificationRequestRow, AuditLogRow, RoleRow, UserRoleRow } from "@midad/database";
+export type {
+  ProfileRow,
+  MembershipRow,
+  UniversityRow,
+  FacultyRow,
+  DepartmentRow,
+  VerificationRequestRow,
+  AuditLogRow,
+  RoleRow,
+  UserRoleRow,
+  ArtworkCategoryRow,
+  ArtworkRow,
+  ArtworkMediaRow,
+  TagRow,
+  ArtworkTagRow,
+} from "@midad/database";
