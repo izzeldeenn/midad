@@ -1,0 +1,157 @@
+import Link from "next/link";
+import { LogIn, Settings, Shield, UserPlus, LogOut } from "lucide-react";
+import { buttonVariants, cn } from "@midad/ui";
+import type { Locale } from "@/lib/i18n/config";
+import type { Dictionary } from "@/lib/i18n/types";
+import type { SessionContext } from "@/lib/session";
+import { signOutAction } from "@/modules/auth/actions";
+import { BrandLink } from "@/components/brand";
+import { LocaleSwitcher } from "@/components/layout/locale-switcher";
+import { ThemeToggle } from "@/components/layout/theme-toggle";
+import { Avatar } from "@/components/ui/avatar";
+
+export function SiteHeader({
+  locale,
+  dict,
+  session,
+}: {
+  locale: Locale;
+  dict: Dictionary;
+  session: SessionContext;
+}) {
+  const navItems = [
+    { href: `/${locale}`, label: dict.nav.home },
+    { href: `/${locale}/feed`, label: dict.nav.feed },
+    { href: `/${locale}/challenges`, label: dict.nav.challenges },
+    { href: `/${locale}/learning`, label: dict.nav.learning },
+    { href: `/${locale}/marketplace`, label: dict.nav.marketplace },
+  ];
+
+  const isStaff = session.roles.some((role) =>
+    ["administrator", "global_moderator", "university_moderator"].includes(
+      role.slug,
+    ),
+  );
+  const profileHref = session.profile
+    ? `/${locale}/u/${session.profile.username}`
+    : `/${locale}/settings/profile`;
+
+  return (
+    <header className="sticky top-0 z-40 border-b border-[var(--border)] bg-[var(--background)]/85 backdrop-blur-md">
+      <div className="mx-auto flex h-16 max-w-6xl items-center gap-3 px-4 sm:px-6">
+        <BrandLink locale={locale} dict={dict} />
+
+        <nav
+          className="mx-auto hidden items-center gap-1 lg:flex"
+          aria-label={dict.nav.menu}
+        >
+          {navItems.map((item) => (
+            <Link
+              key={item.href}
+              href={item.href}
+              className="rounded-lg px-3 py-2 text-sm font-medium text-[var(--muted-foreground)] transition-colors hover:bg-[var(--muted)] hover:text-[var(--foreground)]"
+            >
+              {item.label}
+            </Link>
+          ))}
+          {session.user && isStaff ? (
+            <Link
+              href={`/${locale}/admin`}
+              className="inline-flex items-center gap-1.5 rounded-lg px-3 py-2 text-sm font-medium text-[var(--muted-foreground)] transition-colors hover:bg-[var(--muted)] hover:text-[var(--foreground)]"
+            >
+              <Shield className="size-3.5" aria-hidden="true" />
+              {dict.nav.admin}
+            </Link>
+          ) : null}
+        </nav>
+
+        <div className="ms-auto flex items-center gap-1.5 lg:ms-0">
+          <LocaleSwitcher locale={locale} label={dict.common.switchLanguage} />
+          <ThemeToggle label={dict.common.themeToggle} />
+
+          {session.user && session.profile ? (
+            <>
+              <Link
+                href={profileHref}
+                className="ms-1 hidden items-center gap-2 rounded-full border border-[var(--border)] bg-[var(--card)] py-1 pe-3 ps-1 text-sm font-medium transition-colors hover:bg-[var(--muted)] sm:inline-flex"
+                title={dict.nav.profile}
+              >
+                <Avatar
+                  name={session.profile.display_name}
+                  src={session.profile.avatar_url}
+                  size="sm"
+                  className="size-7 border-0"
+                />
+                <span className="max-w-28 truncate">
+                  {session.profile.display_name}
+                </span>
+              </Link>
+              <Link
+                href={`/${locale}/settings/profile`}
+                aria-label={dict.nav.settings}
+                title={dict.nav.settings}
+                className="inline-flex size-9 items-center justify-center rounded-lg border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] transition-colors hover:bg-[var(--muted)]"
+              >
+                <Settings className="size-4" aria-hidden="true" />
+              </Link>
+              <form action={signOutAction}>
+                <input type="hidden" name="locale" value={locale} />
+                <button
+                  type="submit"
+                  aria-label={dict.nav.logout}
+                  title={dict.nav.logout}
+                  className="inline-flex size-9 items-center justify-center rounded-lg border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] transition-colors hover:bg-[var(--muted)]"
+                >
+                  <LogOut className="size-4 rtl:rotate-180" aria-hidden="true" />
+                </button>
+              </form>
+            </>
+          ) : (
+            <div className="ms-1 flex items-center gap-2">
+              <Link
+                href={`/${locale}/login`}
+                className={cn(
+                  buttonVariants({ variant: "ghost", size: "sm" }),
+                  "hidden sm:inline-flex",
+                )}
+              >
+                <LogIn className="size-3.5" aria-hidden="true" />
+                {dict.nav.login}
+              </Link>
+              <Link
+                href={`/${locale}/register`}
+                className={buttonVariants({ size: "sm" })}
+              >
+                <UserPlus className="size-3.5" aria-hidden="true" />
+                {dict.nav.register}
+              </Link>
+            </div>
+          )}
+        </div>
+      </div>
+
+      <nav
+        className="flex items-center gap-1 overflow-x-auto border-t border-[var(--border)] px-4 py-1.5 lg:hidden"
+        aria-label={dict.nav.menu}
+      >
+        {navItems.map((item) => (
+          <Link
+            key={item.href}
+            href={item.href}
+            className="shrink-0 rounded-md px-2.5 py-1.5 text-xs font-medium text-[var(--muted-foreground)] hover:bg-[var(--muted)] hover:text-[var(--foreground)]"
+          >
+            {item.label}
+          </Link>
+        ))}
+        {session.user && isStaff ? (
+          <Link
+            href={`/${locale}/admin`}
+            className="shrink-0 rounded-md px-2.5 py-1.5 text-xs font-medium text-[var(--muted-foreground)] hover:bg-[var(--muted)] hover:text-[var(--foreground)]"
+          >
+            {dict.nav.admin}
+          </Link>
+        ) : null}
+      </nav>
+    </header>
+  );
+}

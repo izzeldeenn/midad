@@ -1,0 +1,22 @@
+{
+  "name": "midad",
+  "version": "0.1.0",
+  "private": true,
+  "description": "مِداد MIDĀD — مجتمع فني رقمي مستقل ومفتوح المصدر",
+  "license": "AGPL-3.0-or-later",
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "dev": "npm run dev -w @midad/web",
+    "build": "npm run build -w @midad/web",
+    "start": "npm run start -w @midad/web",
+    "lint": "npm run lint -w @midad/web",
+    "typecheck": "npm run typecheck -w @midad/web",
+    "check": "npm run lint && npm run typecheck"
+  },
+  "engines": {
+    "node": ">=20.9.0"
+  }
+}

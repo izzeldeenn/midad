@@ -1,0 +1,209 @@
+# مِداد | MIDĀD
+
+**مجتمع فني رقمي مستقل ومفتوح المصدر** لطلاب الفنون الجميلة والتطبيقية والخريجين والفنانين.
+An independent, open-source digital community for art students, graduates and artists.
+
+- **الوثيقة المرجعية الكاملة:** [`docs/PRODUCT_SPEC.md`](docs/PRODUCT_SPEC.md) (التأسيس + PRD + التصميم التقني + خطة التنفيذ)
+- **الحالة الحالية:** المرحلة صفر (التأسيس) + المرحلة الأولى (Core Foundation) — انظر [الخريطة](#الخريطة-الحالية)
+
+---
+
+## ما هو مِداد؟
+
+مِداد ليس معرضًا إلكترونيًا ولا شبكة اجتماعية فحسب، بل مساحة متكاملة تتيح للفنان:
+
+- بناء **ملف شخصي ومعرض أعمال دائم** قابل للمشاركة.
+- اختيار **العضوية** (طالب، خريج، فنان، معلّم، مؤسسة) وربط الجامعة والكلية والقسم، مع مسار **توثيق للطلاب**.
+- المشاركة في **مجتمع** منشورات ونقد فني وتحديات (المراحل التالية).
+- التعلم والتعاون والوصول إلى الفرص (مراحل لاحقة).
+
+### المبادئ الأساسية
+
+1. الوظائف الأساسية مجانية.
+2. لا نبيع بيانات الأعضاء أو الأعمال الفنية.
+3. يحتفظ المستخدم بملكية أعماله.
+4. المشروع مستقل عن أي مؤسسة تعليمية ولا يدّعي التمثيل الرسمي لأي جامعة.
+5. الشفافية والاستدامة والانفتاح التقني.
+
+---
+
+## البنية التقنية
+
+| الطبقة | التقنية |
+| --- | --- |
+| الواجهة | Next.js 16 (App Router) · React 19 · TypeScript · Tailwind CSS v4 |
+| المكونات | حزمة `@midad/ui` مشتركة + أنماط design tokens في `globals.css` |
+| الخلفية | Next.js Server Actions · Route Handlers |
+| البيانات والمصادقة | Supabase · PostgreSQL · Supabase Auth · Row Level Security |
+| التخزين | Supabase Storage (bucket `avatars` مع سياسات للمجلد الخاص بكل مستخدم) |
+| الترجمة | العربية (RTL) والإنجليزية (LTR) عبر ملفات `messages/ar.json` و `messages/en.json` |
+| الجودة | ESLint · TypeScript strict · GitHub Actions CI |
+
+### هيكل المستودع
+
+```text
+.
+├── apps/
+│   └── web/                     # تطبيق Next.js
+│       ├── app/[locale]/        # الصفحات (RTL/LTR)
+│       ├── components/          # مكونات الواجهة
+│       ├── lib/                 # Supabase, i18n, session, validation
+│       ├── messages/            # ar.json / en.json
+│       ├── modules/             # Server Actions لكل وحدة
+│       └── proxy.ts             # توجيه اللغة + حماية المسارات + تحديث الجلسة
+├── packages/
+│   ├── config/                  # إعدادات TypeScript المشتركة
+│   ├── database/                # أنواع صفوف قاعدة البيانات
+│   ├── shared/                  # الثوابت ومخططات Zod المشتركة
+│   └── ui/                      # مكونات UI مشتركة
+├── supabase/
+│   ├── migrations/              # ترحيلات قاعدة البيانات
+│   ├── seed.sql                 # البيانات الأولية (الجامعات والأقسام)
+│   └── tests/                   # ملاحظات واختبارات RLS اللاحقة
+├── docs/                        # المعمارية، قاعدة البيانات، الأمان، المساهمة
+├── .github/workflows/ci.yml     # CI
+├── AGENTS.md                    # إرشادات وكلاء البرمجة
+└── docs/PRODUCT_SPEC.md         # وثيقة المنتج الكاملة
+```
+
+---
+
+## التشغيل المحلي
+
+### المتطلبات
+
+- Node.js 22+ (الحد الأدنى 20.9)
+- npm 10+
+- مشروع Supabase (سحابي أو محلي عبر Supabase CLI)
+
+### 1. تثبيت الحزم
+
+```bash
+npm install
+```
+
+### 2. تهيئة Supabase
+
+أنشئ مشروع Supabase ثم نفّذ ملفات الترحيل بالترتيب من **SQL Editor**:
+
+1. `supabase/migrations/0001_identity_schema.sql`
+2. `supabase/migrations/0002_roles_rls_functions.sql`
+3. `supabase/migrations/0003_storage.sql`
+4. `supabase/seed.sql`
+
+أو باستخدام Supabase CLI:
+
+```bash
+supabase login
+supabase link --project-ref <your-project-ref>
+supabase db push        # يطبق الترحيلات
+# ثم نفّذ محتوى supabase/seed.sql على قاعدة البيانات
+# أو محليًا: supabase init && supabase start && supabase db reset
+```
+
+في **Authentication → URL Configuration**:
+
+- Site URL: `http://localhost:3000`
+- Redirect URLs:
+  - `http://localhost:3000/auth/callback`
+  - `https://your-domain.com/auth/callback`
+
+> لا مشكلة إن أضفت `?next=...` ضمن الرابط؛ Supabase يقبل النطاق الأساسي مع باراميترات الاستعلام.
+
+### 3. متغيرات البيئة
+
+```bash
+cp .env.example .env.local
+```
+
+املأ القيم من **Project Settings → API**:
+
+```env
+NEXT_PUBLIC_SUPABASE_URL=https://your-project-ref.supabase.co
+NEXT_PUBLIC_SUPABASE_ANON_KEY=your-anon-key
+SUPABASE_SERVICE_ROLE_KEY=your-service-role-key   # خادم فقط — لحذف الحساب
+NEXT_PUBLIC_SITE_URL=http://localhost:3000
+```
+
+> **مهم:** لا تضع `SUPABASE_SERVICE_ROLE_KEY` أبدًا في متغير يبدأ بـ `NEXT_PUBLIC_` أو في كود العميل.
+> بدون Supabase يمكن تشغيل الواجهة العامة فقط، وستظهر رسالة إعداد للمسارات التي تحتاج قاعدة البيانات.
+
+### 4. التشغيل
+
+```bash
+npm run dev        # http://localhost:3000
+npm run typecheck  # فحص TypeScript
+npm run lint       # ESLint
+npm run build      # بناء الإنتاج
+npm run check      # lint + typecheck
+```
+
+### 5. منح أول مدير
+
+سجّل حسابك من `/ar/register` ثم نفّذ في SQL Editor:
+
+```sql
+insert into public.user_roles (user_id, role_id)
+select p.id, r.id
+from public.profiles p
+cross join public.roles r
+where p.username = 'your_username'
+  and r.slug = 'administrator'
+on conflict do nothing;
+```
+
+بعدها ستظهر صلاحية الإدارة في `/ar/admin` مع طلبات توثيق الطلاب وسجل العمليات.
+
+---
+
+## ما تم تنفيذه حتى الآن
+
+### المرحلة صفر — التأسيس
+
+- [x] مستودع npm workspaces منظم (`apps/web` + `packages/*`).
+- [x] Next.js 16 + React 19 + TypeScript strict + Tailwind v4 + مكونات UI مشتركة.
+- [x] نظام ترجمة كامل (ar/en) مع RTL/LTR وتنسيق التواريخ والأرقام.
+- [x] نظام تصميم: ألوان، وضع داكن، خطوط، مكونات وصولية.
+- [x] وثائق المعمارية وقاعدة البيانات والأمان والمساهمة + `AGENTS.md`.
+- [x] CI عبر GitHub Actions.
+- [x] PWA manifest وأيقونات SVG (service worker لاحقًا في مرحلة الإطلاق).
+
+### المرحلة الأولى — Core Foundation
+
+- [x] قاعدة بيانات: الجامعات/الكليات/الأقسام، الملفات، العضويات، الأدوار، طلبات التوثيق، سجل التدقيق.
+- [x] تفعيل RLS على جميع الجداول + دوال `SECURITY DEFINER` محمية + RPCs.
+- [x] التسجيل بالبريد، تأكيد البريد، الدخول، الخروج، استعادة كلمة المرور.
+- [x] حماية المسارات وتحديث الجلسات عبر `proxy.ts` + `@supabase/ssr`.
+- [x] Onboarding: اختيار العضويات (متعددة) والانتماء الأكاديمي.
+- [x] الملفات الشخصية العامة مع رابط مستقل `/{locale}/u/{username}` وإخفاء التفاصيل الأكاديمية عبر RPC عامة.
+- [x] إعدادات الملف: الاسم، النبذة، اللغة، الانتماء، الخصوصية.
+- [x] إعدادات العضويات: حفظ العضويات، طلب توثيق الطالب، حالة الطلب.
+- [x] إعدادات الحساب: تصدير البيانات JSON، حذف الحساب عبر service role.
+- [x] لوحة إدارة أولية: إحصائيات، مراجعة طلبات التوثيق (قبول/رفض + منح الدور)، سجل تدقيق، الأدوار.
+- [x] Seed لجامعة حلوان و3 كليات وأقسامها (قابلة للتعديل والإضافة).
+
+### الخطوة التالية
+
+- **المرحلة الثانية:** رفع الأعمال الفنية ومعارض Portfolio وإعدادات الخصوصية المتقدمة.
+- ثم **المرحلة الثالثة:** Community Feed والتفاعلات والبحث والإبلاغ.
+
+انظر [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) و [docs/DATABASE.md](docs/DATABASE.md) للتفاصيل.
+
+---
+
+## الوثائق
+
+- [`docs/PRODUCT_SPEC.md`](docs/PRODUCT_SPEC.md) — وثيقة التأسيس وPRD والتصميم التقني وخطة التنفيذ.
+- [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) — المعمارية الفعلية للكود.
+- [`docs/DATABASE.md`](docs/DATABASE.md) — الجداول والسياسات والدوال وطريقة الترحيل.
+- [`docs/SECURITY.md`](docs/SECURITY.md) — نموذج التهديد وقائمة الأمان.
+- [`docs/CONTRIBUTING.md`](docs/CONTRIBUTING.md) — دليل المساهمة والتقاليد البرمجية.
+- [`AGENTS.md`](AGENTS.md) — تعليمات وكلاء البرمجة.
+
+---
+
+## الرخصة
+
+- الكود: **AGPL-3.0-or-later** (مقترح ومعتمد مبدئيًا، رهن المراجعة القانونية النهائية — القرار المفتوح #7 في وثيقة المنتج).
+- الأعمال الفنية المنشورة على المنصة تظل ملكًا لأصحابها.
+- لا يجوز استخدام الأعمال في تدريب نماذج الذكاء الاصطناعي أو إعادة بيعها دون موافقة مستقلة وصريحة.

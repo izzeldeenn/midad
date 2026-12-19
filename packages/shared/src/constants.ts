@@ -1,0 +1,67 @@
+export const locales = ["ar", "en"] as const;
+export type Locale = (typeof locales)[number];
+export const defaultLocale: Locale = "ar";
+
+export const MEMBERSHIP_TYPES = [
+  "student",
+  "graduate",
+  "artist",
+  "educator",
+  "organization",
+] as const;
+export type MembershipType = (typeof MEMBERSHIP_TYPES)[number];
+
+export const USER_ROLES = [
+  "member",
+  "verified_student",
+  "graduate",
+  "artist",
+  "educator",
+  "university_moderator",
+  "global_moderator",
+  "administrator",
+] as const;
+export type UserRole = (typeof USER_ROLES)[number];
+
+export const ADMIN_ROLES = [
+  "administrator",
+  "global_moderator",
+] as const;
+
+export const MODERATOR_ROLES = [
+  "administrator",
+  "global_moderator",
+  "university_moderator",
+] as const;
+
+export const ARTWORK_TYPES = [
+  "painting",
+  "drawing",
+  "graphic_design",
+  "interior_design",
+  "sculpture",
+  "photography",
+  "3d_art",
+  "animation",
+  "crafts",
+  "other",
+] as const;
+export type ArtworkType = (typeof ARTWORK_TYPES)[number];
+
+export const VERIFICATION_STATUSES = [
+  "pending",
+  "approved",
+  "rejected",
+] as const;
+export type VerificationStatus = (typeof VERIFICATION_STATUSES)[number];
+
+export const PRIVACY_LEVELS = ["public", "unlisted", "private"] as const;
+export type PrivacyLevel = (typeof PRIVACY_LEVELS)[number];
+
+export const MAX_IMAGE_SIZE_BYTES = 5 * 1024 * 1024;
+export const ALLOWED_IMAGE_MIME_TYPES = [
+  "image/jpeg",
+  "image/png",
+  "image/webp",
+  "image/avif",
+] as const;

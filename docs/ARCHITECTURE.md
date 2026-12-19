@@ -1,0 +1,148 @@
+# Architecture — مِداد MIDĀD
+
+This document describes the architecture actually implemented in the repository. The original proposal and rationale are in [`PRODUCT_SPEC.md`](./PRODUCT_SPEC.md).
+
+## 1. Overview
+
+MIDĀD is a **modular monolith**: one Next.js application organised into independent logical modules, backed by Supabase (PostgreSQL + Auth + Storage). It avoids microservices and premature feature modules.
+
+```text
+Browser (PWA-ready)
+   │  RTL/LTR UI, React Server + Client Components
+   ▼
+apps/web/proxy.ts
+   │  • Locale negotiation & /{locale} redirect
+   │  • Supabase session refresh (cookie-based)
+   │  • Auth guard for protected segments
+   ▼
+apps/web/app/[locale]/**
+   │  Server Components: fetch data through Supabase (RLS enforced)
+   │  Client Components: forms via useActionState
+   ▼
+apps/web/modules/*/actions.ts  (Server Actions)
+   │  • Zod validation (packages/shared)
+   │  • Auth + ownership checks
+   │  • Calls Supabase / RPCs
+   ▼
+Supabase
+   ├── Auth (email/password, confirm, recovery)
+   ├── PostgreSQL + RLS + SECURITY DEFINER RPCs
+   └── Storage (avatars bucket, per-user folder policies)
+```
+
+## 2. Monorepo layout
+
+| Path | Responsibility |
+| --- | --- |
+| `apps/web` | The only deployable application. Routes, components, server actions, Supabase clients. |
+| `packages/config` | Shared `tsconfig.base.json`. |
+| `packages/shared` | Constants (locales, membership types, roles, artwork types), privacy levels, Zod schemas and username normalisation. Consumed by both client and server. |
+| `packages/ui` | Presentational primitives independent of business logic: Button, Card, form fields, Alert, Badge, `cn`. |
+| `packages/database` | Hand-written row types for the schema and table-name constants. Replaceable later with generated Supabase types. |
+| `supabase/` | Ordered SQL migrations, seed data, and database test notes. |
+
+Workspace packages are consumed directly from TypeScript source (`exports` points to `src/index.ts`) and compiled by Next via `transpilePackages`.
+
+## 3. Frontend routes
+
+```text
+apps/web/app/
+├── manifest.ts                     # PWA manifest
+├── globals.css                     # Tailwind v4 + design tokens + theme
+├── auth/callback/route.ts          # Email confirm / OAuth / recovery code exchange
+├── api/account/export/route.ts     # JSON export (authenticated)
+└── [locale]/                       # Root layout (html/body, dir=rtl|ltr)
+    ├── layout.tsx                  # Header/footer, theme script, metadata
+    ├── page.tsx                    # Public landing page
+    ├── not-found.tsx / error.tsx
+    ├── (auth)/
+    │   ├── layout.tsx              # Split auth layout with brand panel
+    │   ├── login/page.tsx
+    │   ├── register/page.tsx
+    │   ├── forgot-password/page.tsx
+    │   └── reset-password/page.tsx
+    ├── onboarding/page.tsx         # Protected: memberships + academic profile
+    ├── settings/
+    │   ├── layout.tsx              # Protected + settings navigation
+    │   ├── profile/page.tsx
+    │   ├── memberships/page.tsx
+    │   └── account/page.tsx
+    ├── u/[username]/page.tsx       # Public profile (privacy-aware)
+    ├── admin/page.tsx              # Protected: moderators & admins
+    ├── feed/page.tsx               # Phase 3 preview
+    ├── challenges/page.tsx         # Phase 5 preview
+    ├── learning/page.tsx           # Phase 6 preview
+    └── marketplace/page.tsx        # Phase 6 preview
+```
+
+### Module boundaries
+
+| Module | Location | Notes |
+| --- | --- | --- |
+| Auth | `modules/auth/actions.ts` | login, register, forgot/reset password, sign out |
+| Onboarding | `modules/onboarding/actions.ts` | memberships + academic affiliation |
+| Settings | `modules/settings/actions.ts` | profile update, memberships, verification request |
+| Account | `modules/account/actions.ts` | permanent account deletion via service role |
+| Administration | `modules/admin/actions.ts` | verification review RPC |
+
+Future modules (`artworks`, `community`, `challenges`, `learning`, `marketplace`, etc.) should follow the same pattern: UI in `components/<module>`, server actions in `modules/<module>`, data types in `packages/database`, schema in sequential migrations.
+
+## 4. Internationalisation
+
+- Locales: `ar` (default, RTL) and `en` (LTR), defined in `packages/shared/src/constants.ts`.
+- Route prefix: every page lives under `/{locale}`.
+- `apps/web/proxy.ts` redirects unprefixed paths to `/{locale}` using the `NEXT_LOCALE` cookie, then `Accept-Language`, then default `ar`.
+- Dictionaries: `apps/web/messages/ar.json` and `en.json`, loaded server-side via `lib/i18n/get-dictionary.ts`. Client components receive `dict` as serialisable props.
+- Validation messages are keys (e.g. `password_too_short`) stored in the `errors` section of both dictionaries; server actions translate them before returning `FormState`.
+- Formatting uses `Intl.DateTimeFormat` / `Intl.NumberFormat` with `ar-EG` / `en-US`.
+- Tailwind logical properties keep RTL/LTR layout correct without duplicated CSS.
+
+## 5. Auth & session flow
+
+1. **Register** — `registerAction` validates input, checks `is_username_available` RPC, calls `supabase.auth.signUp` with metadata (`display_name`, `username`, `membership_type`, `locale`). A database trigger `handle_new_user` creates `profiles`, initial `memberships`, and the `member` role in `user_roles` atomically.
+2. **Email confirmation / recovery** — Supabase redirects to `/auth/callback?code=...&next=...`. The route handler exchanges the code (or verifies `token_hash`) and redirects to a safe relative `next` path. The `next` parameter is validated to start with `/` and not `//`.
+3. **Login** — `signInWithPassword` sets auth cookies through `@supabase/ssr`; server action redirects to a safe `next` path or locale home.
+4. **Session refresh** — `apps/web/proxy.ts` calls `updateSession` on non-API requests, refreshing tokens with `auth.getUser()` and copying updated cookies to any redirect response.
+5. **Provider** — when Supabase env vars are missing or malformed, `getSupabaseEnv().configured` is `false`; proxy skips auth and pages render setup notices instead of crashing. Builds work without credentials.
+6. **Guards** — proxy guards `/onboarding`, `/settings`, `/admin` and redirects unauthenticated users to `/{locale}/login?next=...`. Pages also re-check the session server-side. Admin additionally checks role assignments; permissions are enforced again in PostgreSQL RLS/RPCs.
+
+### Supabase clients
+
+| File | Runtime | Key | Use |
+| --- | --- | --- | --- |
+| `lib/supabase/client.ts` | Browser | anon | Client-side Supabase (future uploads/realtime) |
+| `lib/supabase/server.ts` | Server Components / Actions / Route Handlers | anon + user cookies | All normal data access; RLS applies as the user |
+| `lib/supabase/admin.ts` | Server only (`server-only`) | service role | Account deletion; must never reach the client |
+
+## 6. Data access & privacy
+
+- All normal queries run as the authenticated/anon user; RLS is the primary authorization boundary.
+- `profiles` SELECT is limited to the owner and moderators. Public pages call `public.get_public_profile(p_username)` which returns only public fields and nulls academic fields when `show_university = false`.
+- Membership rows of public profiles are readable by anon/authenticated via `is_profile_public(user_id)` helper; private profiles are not exposed.
+- Users cannot self-grant verified memberships or roles:
+  - direct membership insert is limited to `verified_at is null`;
+  - membership updates are performed by `set_my_memberships` RPC, which preserves verified rows and only touches unverified ones;
+  - `user_roles` writes are admin-only; verification approval is an atomic RPC that also writes an audit log.
+- Public profile artwork gallery is intentionally a Phase 2 placeholder.
+
+## 7. Design system
+
+- Tailwind CSS v4 imported in `globals.css`; `@source` includes `packages/ui/src`.
+- Colour tokens are CSS custom properties for light and dark themes (`--background`, `--foreground`, `--primary`, `--accent-soft`, etc.). Components reference them through arbitrary values so the palette can be rebranded in one place.
+- Typography: sans stack for UI, display serif stack (`font-display`) for titles; both include Arabic-friendly fallbacks.
+- Brand mark: nib/drop motif in `components/brand.tsx`, matching `public/icon.svg` and `icon-maskable.svg`.
+- Accessibility: skip link, semantic headings, visible focus rings, `aria-invalid`, `role="alert"`/`status`, `prefers-reduced-motion` handling, logical RTL/LTR spacing.
+
+## 8. Deployment
+
+- Frontend: Vercel or any Node host supporting Next.js 16 (`npm run build` / `npm run start`).
+- Database/Auth/Storage: Supabase hosted project.
+- Environment variables: see `.env.example`; set `NEXT_PUBLIC_SITE_URL` to the production origin and add `/auth/callback` to Supabase Redirect URLs.
+- CI: `.github/workflows/ci.yml` runs install, lint, typecheck and build on pushes and pull requests.
+
+## 9. Known limitations / next steps
+
+- Artwork uploads, portfolio galleries, feed, challenges, learning, marketplace are not implemented yet (roadmap phases 2–6).
+- Verification uploads (`proof_url`) are schema-ready but no file upload UI yet; method is manual/student card with reviewer confirmation.
+- Email change flow, avatar upload UI, rate limiting, CSP, and service worker offline support are planned for the launch-preparation phase.
+- Admin university/faculty/department CRUD UI is not built; seed data can be edited via SQL until an admin module is added.

@@ -1,0 +1,105 @@
+import type { Metadata, Viewport } from "next";
+import { notFound } from "next/navigation";
+import type { ReactNode } from "react";
+import "../globals.css";
+import { getDictionary } from "@/lib/i18n/get-dictionary";
+import { isLocale, localeDirection, type Locale } from "@/lib/i18n/config";
+import { getSession } from "@/lib/session";
+import { SiteHeader } from "@/components/layout/site-header";
+import { SiteFooter } from "@/components/layout/site-footer";
+
+const themeScript = `(function(){try{var t=localStorage.getItem('midad-theme');if(!t){t=window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';}if(t==='dark'){document.documentElement.classList.add('dark');}}catch(e){}})();`;
+
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#f7f1e7" },
+    { media: "(prefers-color-scheme: dark)", color: "#15110e" },
+  ],
+};
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ locale: string }>;
+}): Promise<Metadata> {
+  const { locale: rawLocale } = await params;
+  const locale: Locale = isLocale(rawLocale) ? rawLocale : "ar";
+  const dict = await getDictionary(locale);
+
+  return {
+    metadataBase: new URL(
+      process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000",
+    ),
+    title: {
+      default: dict.meta.title,
+      template: `%s · ${dict.brand.name} ${dict.brand.latin}`,
+    },
+    description: dict.meta.description,
+    applicationName: `${dict.brand.name} ${dict.brand.latin}`,
+    icons: {
+      icon: [{ url: "/icon.svg", type: "image/svg+xml" }],
+    },
+    openGraph: {
+      type: "website",
+      title: dict.meta.title,
+      description: dict.meta.description,
+      siteName: `${dict.brand.name} ${dict.brand.latin}`,
+      locale: locale === "ar" ? "ar_EG" : "en_US",
+    },
+    twitter: {
+      card: "summary",
+      title: dict.meta.title,
+      description: dict.meta.description,
+    },
+    alternates: {
+      languages: {
+        ar: "/ar",
+        en: "/en",
+      },
+    },
+  };
+}
+
+export default async function LocaleLayout({
+  children,
+  params,
+}: {
+  children: ReactNode;
+  params: Promise<{ locale: string }>;
+}) {
+  const { locale: rawLocale } = await params;
+  if (!isLocale(rawLocale)) notFound();
+  const locale: Locale = rawLocale;
+
+  const [dict, session] = await Promise.all([
+    getDictionary(locale),
+    getSession(),
+  ]);
+
+  return (
+    <html
+      lang={locale}
+      dir={localeDirection[locale]}
+      suppressHydrationWarning
+    >
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: themeScript }} />
+      </head>
+      <body className="flex min-h-screen flex-col bg-[var(--background)] text-[var(--foreground)] antialiased">
+        <a
+          href="#main-content"
+          className="sr-only z-50 rounded-lg bg-[var(--primary)] px-4 py-2 text-sm font-semibold text-[var(--primary-foreground)] focus:not-sr-only focus:fixed focus:start-4 focus:top-4"
+        >
+          {dict.common.skipToContent}
+        </a>
+        <SiteHeader locale={locale} dict={dict} session={session} />
+        <main id="main-content" className="flex-1">
+          {children}
+        </main>
+        <SiteFooter locale={locale} dict={dict} />
+      </body>
+    </html>
+  );
+}

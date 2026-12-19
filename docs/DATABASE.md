@@ -1,0 +1,104 @@
+# Database — مِداد MIDĀD
+
+PostgreSQL schema managed through sequential SQL migrations in `supabase/migrations/`. All user-facing tables have Row Level Security enabled.
+
+## Applying migrations
+
+Migrations must run in order:
+
+1. `0001_identity_schema.sql` — extensions, enums, tables, indexes, shared triggers.
+2. `0002_roles_rls_functions.sql` — role catalogue, helper functions, RPCs, RLS policies, new-user trigger.
+3. `0003_storage.sql` — `avatars` bucket and storage policies.
+4. `seed.sql` — initial university/faculty/department data.
+
+Use the Supabase SQL Editor or CLI (`supabase db push` / `supabase db reset`). Keep migrations idempotent where practical (`if not exists`, `create or replace`, `drop policy if exists`) and add new files for later changes.
+
+## Enums
+
+- `membership_type`: `student`, `graduate`, `artist`, `educator`, `organization`.
+- `verification_status`: `pending`, `approved`, `rejected`.
+
+## Tables (Phase 1)
+
+### Academic structure
+
+| Table | Key columns | Notes |
+| --- | --- | --- |
+| `universities` | `id uuid`, `slug`, `name_ar`, `name_en`, `city`, `logo_url`, `is_active` | Public read of active rows; admin write. |
+| `faculties` | `id`, `university_id → universities`, `slug`, names | Unique `(university_id, slug)`. |
+| `departments` | `id`, `faculty_id → faculties`, `slug`, names | Unique `(faculty_id, slug)`. |
+
+### Identity
+
+| Table | Key columns | Notes |
+| --- | --- | --- |
+| `profiles` | `id → auth.users` (PK, cascade), `username` unique, `display_name`, `bio`, `avatar_url`, `cover_url`, `locale`, academic FKs, `is_public`, `show_university`, timestamps | Username regex `^[a-z0-9_]{3,30}$`. Trigger validates that department → faculty → university match and auto-fills parents. Updated-at trigger. |
+| `memberships` | `id`, `user_id → profiles`, `type membership_type`, `is_primary`, `verified_at` | Unique `(user_id, type)`; partial unique index ensures one primary membership per user. |
+| `roles` | `id`, `slug` unique, names/descriptions | Seeded with 8 roles: member, verified_student, graduate, artist, educator, university_moderator, global_moderator, administrator. |
+| `user_roles` | `id`, `user_id`, `role_id`, `university_id` nullable, `granted_by`, `granted_at` | Unique index `(user_id, role_id, university_id) NULLS NOT DISTINCT`. `university_id` scopes university moderators. |
+| `verification_requests` | `id`, `user_id`, academic FKs, `academic_year`, `method`, `proof_url`, `note`, `status`, `reviewed_by`, `reviewed_at`, `review_note` | Partial unique index: one `pending` request per user. Trigger validates academic consistency. |
+| `audit_logs` | `id`, `actor_id → auth.users`, `action`, `entity_type`, `entity_id`, `metadata jsonb`, `created_at` | Admin read/insert; moderation RPC writes entries. |
+
+### Relationships
+
+```text
+auth.users 1 ── 1 profiles
+profiles   * ── * memberships (type enum, primary flag)
+profiles   * ── * roles (via user_roles, optional university scope)
+profiles   1 ── * verification_requests
+universities 1 ── * faculties 1 ── * departments
+profiles  * ── 1 universities / faculties / departments (optional)
+```
+
+Artwork/community/challenge/learning/marketplace tables are intentionally **not created yet**; they will be added as sequential migrations with their modules (Phase 2+).
+
+## Functions & triggers
+
+| Object | Purpose |
+| --- | --- |
+| `set_updated_at()` | Trigger function updating `profiles.updated_at`. |
+| `validate_profile_affiliation()` | Ensures profile department/faculty/university hierarchy is consistent before insert/update. |
+| `validate_verification_affiliation()` | Same validation for verification requests. |
+| `handle_new_user()` | `AFTER INSERT ON auth.users` trigger: creates profile (with unique username fallback), initial primary membership from metadata, and `member` role. |
+| `has_any_role(text[], uuid)` | SECURITY DEFINER helper checking role slugs for a user (defaults to `auth.uid()`). |
+| `is_admin(uuid)` | True for `administrator` or `global_moderator`. |
+| `is_moderator(uuid)` | True for admins, global moderators, or university moderators. |
+| `can_moderate_university(uuid, uuid)` | Global staff or university moderator scoped to that university. |
+| `is_profile_public(uuid)` | Used by membership SELECT policy. |
+| `is_username_available(text)` | Signup-time availability check callable by anon/authenticated. |
+| `get_public_profile(text)` | Public profile read RPC; masks academic fields when `show_university = false`; only returns `is_public = true` profiles. |
+| `set_my_memberships(membership_type[])` | Safely replaces unverified memberships, preserves verified ones, sets primary (prefers `student`). |
+| `review_verification_request(uuid, verification_status, text)` | Atomic moderator review: scope check, status update, grants `verified_student` role + verified student membership + official academic profile on approval, writes `audit_logs`. |
+
+All `SECURITY DEFINER` functions pin `search_path = public, pg_temp` and have `EXECUTE` revoked from `PUBLIC` then granted only to the API roles that need them.
+
+## Row Level Security summary
+
+| Table | SELECT | INSERT | UPDATE | DELETE |
+| --- | --- | --- | --- | --- |
+| `universities` | anon/authenticated: active rows or admin | — | admin | admin |
+| `faculties`, `departments` | public read | — | admin | admin |
+| `profiles` | own or moderator | own (`id = auth.uid()`) | own or admin | — (account delete cascades from `auth.users`) |
+| `memberships` | own, moderator, or public profile's memberships | own with `verified_at is null` | admin (users go through RPC) | own unverified or admin |
+| `roles` | public read | — | admin | admin |
+| `user_roles` | own or moderator | — | admin | admin |
+| `verification_requests` | own or scoped moderator | own `pending` only | via RPC only | — |
+| `audit_logs` | admin | admin | — | — |
+
+Storage: `avatars` bucket is public-read for signed-in/anon users; authenticated users can insert/update/delete only under `avatars/{auth.uid()}/...`. File size limit 5 MB; MIME types restricted to JPEG/PNG/WebP/AVIF.
+
+## Seed data
+
+`seed.sql` inserts Helwan University with Faculties of Fine Arts, Applied Arts and Art Education plus representative departments. It is idempotent (`on conflict do update`). Administrative staff can rename/add data later via SQL or a future admin UI.
+
+## Testing checklist before launch
+
+- [ ] Anon calling `get_public_profile` on a private profile gets no row.
+- [ ] Anon cannot select `profiles` directly (RLS denies).
+- [ ] A profile with `show_university = false` returns null academic IDs from `get_public_profile`.
+- [ ] A user cannot update another user's profile.
+- [ ] A user cannot insert a membership with `verified_at` set, or update memberships directly.
+- [ ] A user cannot insert into `user_roles` or read others' roles.
+- [ ] A university moderator can review requests only for their university.
+- [ ] Duplicate pending verification requests are rejected by the partial unique index.
+- [ ] Deleting `auth.users` cascades to profile, memberships, user_roles, verification_requests.

@@ -1,0 +1,53 @@
+# AGENTS.md — مِداد MIDĀD
+
+Guidelines for AI coding agents and contributors working in this repository.
+
+## Project context
+
+- **مِداد / MIDĀD** is an independent, open-source digital community for art students, graduates and artists.
+- The canonical product, UX, architecture and roadmap specification is [`docs/PRODUCT_SPEC.md`](docs/PRODUCT_SPEC.md). Read it before making product decisions.
+- Current implementation covers Phase 0 (foundation) + Phase 1 (Core Foundation). Do not jump ahead to P1/P2 modules (artworks, feed, challenges, learning, marketplace) without an explicit request; prepare migrations and docs incrementally instead of creating every table at once.
+- Default locale is Arabic (`ar`, RTL). English (`en`, LTR) is a first-class supported locale.
+
+## Stack & commands
+
+- Monorepo via npm workspaces: `apps/web` (Next.js 16 App Router, React 19, Tailwind v4, TypeScript strict), `packages/{config,shared,ui,database}`, `supabase/`.
+- Node 22. Install: `npm install`.
+- Dev: `npm run dev`. Build: `npm run build`. Lint: `npm run lint`. Types: `npm run typecheck`. Combined: `npm run check`.
+- Always run `npm run check` and `npm run build` before claiming work is done.
+- No Supabase credentials are required for build; code must degrade gracefully when env vars are missing.
+
+## Next.js 16 rules
+
+- **Read the bundled Next.js docs first** at `apps/web/node_modules/next/dist/docs/` (or `node_modules/next/dist/docs/`) before relying on memory. Next 16 has breaking changes.
+- The middleware file convention is replaced by `proxy.ts` at `apps/web/proxy.ts` (export `proxy` + `config.matcher`). Do not create `middleware.ts`.
+- `params`, `searchParams`, `cookies()`, and `headers()` are async (`await` them).
+- A root layout exists at `apps/web/app/[locale]/layout.tsx` with dynamic segment root param. Do not add `apps/web/app/layout.tsx`.
+- Use the App Router only (`apps/web/app`). Server Actions live in `apps/web/modules/*/actions.ts` with `"use server"`; only export async functions from those files.
+- Keep the `apps/web/AGENTS.md` Next.js-managed block untouched; Next re-adds it automatically.
+
+## Conventions
+
+- **i18n:** Never hardcode user-facing copy in components. Add keys to both `apps/web/messages/ar.json` and `apps/web/messages/en.json` in the same structure. Use `getDictionary(locale)` in Server Components and pass `dict` to Client Components. Format dates/numbers with `Intl` via `lib/i18n/config.ts`.
+- **Direction:** Use logical Tailwind utilities (`ms-*`, `me-*`, `ps-*`, `pe-*`, `start-*`, `end-*`) and `rtl:`/`ltr:` variants only where necessary. Test both locales.
+- **Design tokens:** Prefer CSS variables in `apps/web/app/globals.css` (e.g. `bg-[var(--card)]`, `text-[var(--muted-foreground)]`). Support light and dark themes.
+- **UI primitives:** Put reusable primitives in `packages/ui`; app-specific components in `apps/web/components`. Use `cn` from `@midad/ui`.
+- **Validation:** Shared Zod schemas live in `packages/shared/src/validation.ts`. Schema error messages are dictionary error keys (e.g. `username_format`), mapped by server actions with `dictionaryError` / `parseWithSchema`.
+- **Server Actions:** Return translated `FormState` (`{ status, message }`) for form errors/success; use `redirect` for navigation flows. Never expose raw database/Supabase errors to users — use `getErrorMessage(dict, error)`.
+- **Types:** No `any` unless unavoidable and justified. Supabase query results are cast to explicit row types from `@midad/database`.
+
+## Security & database invariants
+
+- Every table in `public` must have RLS enabled and explicit policies. Never disable RLS.
+- Service role key is server-only (`lib/supabase/admin.ts` imports `server-only`). Never reference `SUPABASE_SERVICE_ROLE_KEY` in client code or `NEXT_PUBLIC_*`.
+- Public profile reads must go through `get_public_profile()` RPC so hidden fields (`show_university`, private profiles) cannot leak through direct table queries. `profiles` table SELECT is restricted to the owner and moderators.
+- Privileged membership changes go through RPCs (`set_my_memberships`, `review_verification_request`), not direct table updates.
+- Use helper functions `is_admin()`, `is_moderator()`, `can_moderate_university()` in policies. Keep `search_path` pinned in `SECURITY DEFINER` functions and revoke `public` execute grants then grant to specific roles.
+- Write migrations as new sequential files in `supabase/migrations/`. Never edit an already-applied migration for production; for pre-release fixes edit the latest migration only when appropriate and note it.
+- Never commit `.env.local`, secrets, or real student data.
+
+## Testing expectations
+
+- Run typecheck, lint and production build for every change.
+- For database/policy changes, add or update RLS test instructions in `supabase/tests/` and verify manually against a Supabase instance when available.
+- For UI changes, verify `/ar` and `/en`, mobile and desktop, light and dark mode, keyboard focus, and both RTL/LTR.

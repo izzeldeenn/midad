@@ -1,0 +1,518 @@
+{
+  "meta": {
+    "title": "MIDĀD — A digital home for artists and art students",
+    "description": "MIDĀD is an independent, open-source community for art students, graduates and artists: portfolios, critique, challenges and opportunities in one place."
+  },
+  "brand": {
+    "name": "مِداد",
+    "latin": "MIDĀD",
+    "tagline": "A digital home for art and artists."
+  },
+  "nav": {
+    "home": "Home",
+    "feed": "Community",
+    "challenges": "Challenges",
+    "learning": "Learning",
+    "marketplace": "Marketplace",
+    "admin": "Administration",
+    "settings": "Settings",
+    "profile": "My profile",
+    "login": "Sign in",
+    "register": "Join MIDĀD",
+    "menu": "Navigation menu",
+    "logout": "Sign out"
+  },
+  "common": {
+    "save": "Save",
+    "saving": "Saving…",
+    "sending": "Sending…",
+    "cancel": "Cancel",
+    "back": "Back",
+    "next": "Next",
+    "edit": "Edit",
+    "view": "View",
+    "loading": "Loading…",
+    "optional": "Optional",
+    "required": "Required",
+    "comingSoon": "Coming in a later phase",
+    "notConfiguredTitle": "Supabase is not connected yet",
+    "notConfiguredBody": "Copy .env.example to .env.local and add your Supabase project URL and anon key, then run the migrations and seed file.",
+    "backHome": "Back to home",
+    "themeToggle": "Toggle dark mode",
+    "switchLanguage": "Switch language",
+    "openMenu": "Open menu",
+    "skipToContent": "Skip to content"
+  },
+  "footer": {
+    "tagline": "An independent, open-source digital community for art students, graduates and artists.",
+    "principle": "Core features are free. We never sell member data or artwork.",
+    "rights": "All rights reserved to their respective owners.",
+    "license": "Source code: AGPL-3.0-or-later (proposed)"
+  },
+  "landing": {
+    "eyebrow": "Independent · Open source · Community-owned",
+    "titleLine1": "Your art deserves",
+    "titleLine2": "a home that lasts.",
+    "subtitle": "MIDĀD brings art students, graduates and artists together in one considered space: build a lasting portfolio, share your process, receive thoughtful critique, join challenges and find collaborators.",
+    "ctaPrimary": "Create your account",
+    "ctaSecondary": "Explore the platform",
+    "trustFree": "Core features always free",
+    "trustOwnership": "You keep ownership of your work",
+    "trustIndependent": "Independent from any single institution",
+    "pillarsTitle": "One connected creative life",
+    "pillarsSubtitle": "Not just another gallery. A modular platform designed to grow with the community, starting with what matters most.",
+    "pillars": {
+      "identity": {
+        "kicker": "Identity",
+        "title": "Accounts & memberships",
+        "body": "Student, graduate, artist or educator — one profile can carry multiple identities, with optional university affiliation and a clear verification path for students."
+      },
+      "portfolio": {
+        "kicker": "Portfolio",
+        "title": "Profiles & artworks",
+        "body": "A permanent, shareable portfolio with privacy controls, artwork categories, media and your own public link."
+      },
+      "community": {
+        "kicker": "Community",
+        "title": "Feed & critique",
+        "body": "Post works in progress, follow other artists, comment, bookmark and ask for structured critique across composition, colour, technique and idea."
+      },
+      "challenges": {
+        "kicker": "Practice",
+        "title": "Challenges & growth",
+        "body": "Regular creative prompts, fair voting rules, documented results and achievements that reward contribution rather than vanity metrics."
+      },
+      "future": {
+        "kicker": "Future",
+        "title": "Learning & opportunities",
+        "body": "Learning paths, collaborative projects, exhibitions and a specialised marketplace will be added gradually after the community takes root."
+      }
+    },
+    "valuesTitle": "Built on principles, not growth hacks",
+    "valuesSubtitle": "Every product decision starts from seven commitments we put in writing.",
+    "values": {
+      "freedom": {
+        "title": "Freedom of creation",
+        "body": "Respect for artistic difference and freedom of expression."
+      },
+      "knowledge": {
+        "title": "Open knowledge",
+        "body": "Core learning resources and essential features stay accessible to everyone."
+      },
+      "ownership": {
+        "title": "Intellectual property",
+        "body": "Artists keep ownership of their work. No AI training or resale without explicit consent."
+      },
+      "transparency": {
+        "title": "Transparency & sustainability",
+        "body": "Clear policies, open decisions and a model that never exploits its members."
+      }
+    },
+    "journeyTitle": "From first artwork to lasting portfolio",
+    "journeySubtitle": "The first release concentrates on five essentials, then expands according to real community needs.",
+    "journey": {
+      "step1": {
+        "title": "Join & choose your identity",
+        "body": "Register in under a minute, choose your membership type and link your university, faculty and department."
+      },
+      "step2": {
+        "title": "Build your profile",
+        "body": "Add your bio, academic details, skills and a public link you can share anywhere."
+      },
+      "step3": {
+        "title": "Publish & connect",
+        "body": "Share artworks, post updates, follow peers and exchange considered critique."
+      },
+      "step4": {
+        "title": "Grow with the community",
+        "body": "Enter challenges, earn achievements and shape the platform's roadmap."
+      }
+    },
+    "roadmapTitle": "Roadmap",
+    "roadmapSubtitle": "We build a community that uses the product, then expand the product to serve the community — not the other way around.",
+    "roadmap": {
+      "phase0": {
+        "label": "Phase 0",
+        "title": "Foundation",
+        "body": "Repository, documentation, stack and development environment.",
+        "status": "In progress"
+      },
+      "phase1": {
+        "label": "Phase 1",
+        "title": "Core foundation",
+        "body": "Authentication, memberships, universities, profiles and internationalisation.",
+        "status": "In progress"
+      },
+      "phase2": {
+        "label": "Phase 2",
+        "title": "Portfolios",
+        "body": "Artwork uploads, galleries, privacy controls and public portfolio pages.",
+        "status": "Next"
+      },
+      "phase3": {
+        "label": "Phase 3",
+        "title": "Community",
+        "body": "Feed, posts, comments, follows, bookmarks, search, reporting and moderation tools.",
+        "status": "Planned"
+      }
+    },
+    "ctaTitle": "Be part of the first chapter",
+    "ctaBody": "The first release launches inside the founding university community, with a multi-university architecture ready from day one.",
+    "ctaButton": "Create your MIDĀD account",
+    "ctaSecondary": "I already have an account"
+  },
+  "memberships": {
+    "student": {
+      "label": "Student",
+      "description": "Studying at a faculty of fine arts, applied arts or design."
+    },
+    "graduate": {
+      "label": "Graduate",
+      "description": "Graduated and building your portfolio and professional network."
+    },
+    "artist": {
+      "label": "Artist",
+      "description": "An independent artist or creative practitioner."
+    },
+    "educator": {
+      "label": "Educator",
+      "description": "A teacher or educational specialist sharing knowledge."
+    },
+    "organization": {
+      "label": "Organization",
+      "description": "A studio or institution joining in the future."
+    },
+    "verified": "Verified student",
+    "pendingVerification": "Verification pending",
+    "chooseTitle": "Choose your membership",
+    "chooseHint": "You can hold more than one membership. Membership does not grant administrative permissions automatically."
+  },
+  "roles": {
+    "member": "Member",
+    "verified_student": "Verified student",
+    "graduate": "Graduate",
+    "artist": "Artist",
+    "educator": "Educator",
+    "university_moderator": "University moderator",
+    "global_moderator": "Global moderator",
+    "administrator": "Administrator"
+  },
+  "auth": {
+    "asideTitle": "A considered space for your art.",
+    "asideBody": "Portfolios, critique, challenges and opportunities — built openly with the community, for the community.",
+    "asideQuote": "We build a community that uses the product, then expand the product to serve it.",
+    "login": {
+      "title": "Welcome back",
+      "subtitle": "Sign in to continue to your portfolio and community.",
+      "email": "Email address",
+      "password": "Password",
+      "emailPlaceholder": "you@example.com",
+      "passwordPlaceholder": "Your password",
+      "submit": "Sign in",
+      "forgot": "Forgot your password?",
+      "noAccount": "New to MIDĀD?",
+      "createAccount": "Create an account",
+      "callbackError": "The sign-in link is invalid or has expired. Please try again.",
+      "configError": "Supabase is not configured yet. Follow the setup steps in the README.",
+      "resetSuccess": "Your password has been updated. Sign in with your new password.",
+      "deletedNotice": "Your account has been deleted."
+    },
+    "register": {
+      "title": "Create your account",
+      "subtitle": "Start building your profile and portfolio in a few steps.",
+      "displayName": "Display name",
+      "displayNamePlaceholder": "How should people know you?",
+      "username": "Username",
+      "usernameHint": "Lowercase letters, numbers and underscores only (3–30 characters). Your public link will be /u/username.",
+      "email": "Email address",
+      "password": "Password",
+      "passwordHint": "At least 8 characters, including a letter and a number.",
+      "membership": "Membership type",
+      "acceptTerms": "I agree to the community principles and confirm that the work I share belongs to me.",
+      "submit": "Create account",
+      "haveAccount": "Already have an account?",
+      "signIn": "Sign in",
+      "checkEmailTitle": "Check your inbox",
+      "checkEmailBody": "We sent you a confirmation link to finish creating your account. After confirming, sign in to complete your profile."
+    },
+    "forgot": {
+      "title": "Reset your password",
+      "subtitle": "Enter your email and we will send you a secure reset link.",
+      "email": "Email address",
+      "submit": "Send reset link",
+      "backToLogin": "Back to sign in",
+      "sentTitle": "Check your inbox",
+      "sentBody": "If an account exists for that email, a password reset link is on its way."
+    },
+    "reset": {
+      "title": "Choose a new password",
+      "subtitle": "Make it memorable and hard to guess.",
+      "password": "New password",
+      "confirmPassword": "Confirm password",
+      "submit": "Update password",
+      "invalidLink": "This reset link is invalid or has expired. Request a new one.",
+      "backToLogin": "Back to sign in"
+    },
+    "signout": "Sign out"
+  },
+  "onboarding": {
+    "eyebrow": "Profile setup",
+    "title": "Tell us a little about yourself",
+    "subtitle": "These details shape your profile and help the community find you. You can change them at any time.",
+    "membershipTitle": "Your memberships",
+    "membershipHint": "Select all that apply. Student membership requires verification to earn the verified badge.",
+    "academicTitle": "Academic affiliation",
+    "academicHint": "Optional for most memberships; helpful for students, graduates and educators.",
+    "university": "University",
+    "selectUniversity": "Select university",
+    "faculty": "Faculty",
+    "selectFaculty": "Select faculty",
+    "department": "Department",
+    "selectDepartment": "Select department",
+    "academicYear": "Academic year / graduation year",
+    "academicYearPlaceholder": "e.g. Third year or Class of 2024",
+    "submit": "Save and continue",
+    "skip": "Skip for now",
+    "studentVerificationNote": "You selected student membership. After saving your profile you can submit a verification request from Settings → Memberships.",
+    "privacyNote": "Your profile is public by default. You can make it private or hide your academic details from Settings → Profile.",
+    "saved": "Your profile is ready. Welcome to MIDĀD!"
+  },
+  "notFound": {
+    "title": "This page got lost in the sketchbook",
+    "body": "The page you are looking for does not exist or may have moved.",
+    "cta": "Back to home"
+  },
+  "errorPage": {
+    "title": "Something went wrong",
+    "body": "An unexpected error interrupted the page. Please try again.",
+    "retry": "Try again",
+    "home": "Back to home"
+  },
+  "settings": {
+    "title": "Settings",
+    "subtitle": "Manage your profile, memberships and account.",
+    "tabs": {
+      "profile": "Profile",
+      "memberships": "Memberships & verification",
+      "account": "Account"
+    },
+    "supabaseMissingTitle": "Cannot load settings",
+    "supabaseMissingBody": "Connect Supabase first to manage your account.",
+    "profile": {
+      "title": "Public profile",
+      "subtitle": "This information appears on your public portfolio page and here.",
+      "displayName": "Display name",
+      "username": "Username",
+      "bio": "Bio",
+      "bioPlaceholder": "Share your practice, interests and what you are looking for.",
+      "language": "Preferred language",
+      "languageHint": "Used for future emails and interface defaults.",
+      "academicTitle": "Academic details",
+      "university": "University",
+      "faculty": "Faculty",
+      "department": "Department",
+      "academicYear": "Academic year / graduation year",
+      "privacyTitle": "Privacy",
+      "isPublic": "Public profile",
+      "isPublicHint": "When off, only you and moderators can view your profile.",
+      "showUniversity": "Show academic details",
+      "showUniversityHint": "When off, your university, faculty and department are hidden from public APIs and pages.",
+      "submit": "Save profile",
+      "updated": "Your profile has been updated.",
+      "viewPublicProfile": "View public profile"
+    },
+    "memberships": {
+      "title": "Memberships",
+      "subtitle": "Choose how you belong to the community and manage student verification.",
+      "typesTitle": "Membership types",
+      "typesHint": "Select at least one. Verified memberships cannot be removed.",
+      "submit": "Save memberships",
+      "updated": "Your memberships have been updated.",
+      "verifiedTitle": "Student verification",
+      "verifiedBadge": "Verified student since",
+      "studentLead": "To earn the verified student badge, submit your academic details for review by a moderator.",
+      "verificationTitle": "Submit a verification request",
+      "verificationHint": "Only one pending request can exist at a time. A moderator will review it.",
+      "alreadyPending": "You already have a pending verification request. We will notify you once it is reviewed.",
+      "requestSubmitted": "Your verification request has been submitted.",
+      "university": "University",
+      "faculty": "Faculty",
+      "department": "Department",
+      "academicYear": "Academic year",
+      "method": "Verification method",
+      "methodManual": "Manual review by moderator",
+      "methodStudentCard": "Student card review",
+      "methodUniversityEmail": "University email (coming later)",
+      "note": "Note for the reviewer",
+      "notePlaceholder": "Optional details that help verify your enrolment.",
+      "submitRequest": "Submit request",
+      "lastRequestNote": "Reviewer note",
+      "noVerificationNeeded": "You are already a verified student.",
+      "academicRequired": "Please choose a university, faculty and department for verification."
+    },
+    "account": {
+      "title": "Account & data",
+      "subtitle": "Export your data or permanently delete your account.",
+      "email": "Email address",
+      "emailHint": "Email changes will be supported through Supabase Auth.",
+      "exportTitle": "Export your data",
+      "exportBody": "Download a JSON copy of your profile, memberships, roles and verification requests.",
+      "exportButton": "Download my data",
+      "dangerTitle": "Delete account",
+      "dangerBody": "This permanently deletes your account and profile. This action cannot be undone.",
+      "deleteConfirmLabel": "Type DELETE to confirm",
+      "deleteConfirmPlaceholder": "DELETE",
+      "deleteButton": "Delete my account permanently",
+      "deleteHint": "Artwork files in storage will need to be cleaned up in a later phase.",
+      "deleteMismatch": "Please type DELETE exactly to confirm.",
+      "deleted": "Your account has been deleted."
+    }
+  },
+  "profile": {
+    "joined": "Member since",
+    "editProfile": "Edit profile",
+    "privatePreview": "Private preview — only you can see this page.",
+    "privateBadge": "Private profile",
+    "noBio": "No bio yet.",
+    "academic": "Academic affiliation",
+    "university": "University",
+    "faculty": "Faculty",
+    "department": "Department",
+    "academicYear": "Academic year",
+    "portfolioTitle": "Portfolio",
+    "portfolioEmptyTitle": "No artworks published yet",
+    "portfolioEmptyBody": "The portfolio gallery arrives in Phase 2. Until then, this is your shareable profile page.",
+    "portfolioOwnCta": "Complete your profile",
+    "notFoundTitle": "Profile not found",
+    "notFoundBody": "This profile does not exist or is private.",
+    "seoTitle": "Profile",
+    "publicProfile": "Public profile",
+    "hiddenAcademic": "Academic details are hidden by this member."
+  },
+  "admin": {
+    "title": "Administration",
+    "subtitle": "Review verification requests and monitor the community foundation.",
+    "notAuthorizedTitle": "Access restricted",
+    "notAuthorizedBody": "This area is available to moderators and administrators only.",
+    "stats": {
+      "users": "Members",
+      "memberships": "Active memberships",
+      "pendingVerifications": "Pending verifications",
+      "universities": "Universities"
+    },
+    "requestsTitle": "Pending verification requests",
+    "requestsEmpty": "No pending verification requests. Everything is reviewed.",
+    "user": "Applicant",
+    "academic": "Academic details",
+    "method": "Method",
+    "submitted": "Submitted",
+    "note": "Applicant note",
+    "reviewNotePlaceholder": "Optional note shown to the applicant",
+    "approve": "Approve",
+    "reject": "Reject",
+    "reviewedApproved": "The verification request was approved.",
+    "reviewedRejected": "The verification request was rejected.",
+    "reviewError": "Could not complete the review.",
+    "recentAudit": "Recent administrative actions",
+    "noAudit": "No audit entries yet.",
+    "rolesTitle": "Role assignments",
+    "rolesEmpty": "No elevated roles assigned yet.",
+    "scopeGlobal": "Global",
+    "roleLabel": "Role",
+    "methodValues": {
+      "manual": "Manual review",
+      "student_card": "Student card",
+      "university_email": "University email"
+    }
+  },
+  "coming": {
+    "eyebrow": "Roadmap",
+    "title": "This module is on the way",
+    "body": "MIDĀD grows deliberately: we launch the foundation first, then add modules as the community needs them.",
+    "phaseLabel": "Target phase",
+    "backHome": "Back to home",
+    "featuresTitle": "What is planned",
+    "feed": {
+      "title": "Community feed",
+      "body": "Posts, images, comments, reactions, follows, bookmarks, filters and reporting — designed for thoughtful exchange rather than endless scrolling.",
+      "phase": "Phase 3",
+      "features": [
+        "Create posts and attach images",
+        "Like, save and comment in place without full reloads",
+        "Follow artists and filter by category",
+        "Privacy-aware visibility and content reporting"
+      ]
+    },
+    "challenges": {
+      "title": "Challenges & competitions",
+      "body": "Structured creative prompts with clear rules, deadlines, limited voting and documented results.",
+      "phase": "Phase 5",
+      "features": [
+        "Create challenges with briefs and deadlines",
+        "Receive and showcase submissions",
+        "Rule-based voting with limits",
+        "Results, achievements and public records"
+      ]
+    },
+    "learning": {
+      "title": "Learning hub",
+      "body": "Courses, lessons, learning paths and shared resources contributed by educators and experienced artists.",
+      "phase": "Phase 6",
+      "features": [
+        "Organise lessons into guided paths",
+        "Save lessons and track completion",
+        "Rate and review content",
+        "Attach allowed files and external links"
+      ]
+    },
+    "marketplace": {
+      "title": "Art marketplace",
+      "body": "A specialised space to showcase products and connect buyers with artists. In the first release, payments are handled outside the platform.",
+      "phase": "Phase 6",
+      "features": [
+        "Create product listings with images and prices",
+        "Seller pages and direct contact",
+        "Report products and enforce copyright",
+        "Orders and payments added only after legal review"
+      ]
+    }
+  },
+  "errors": {
+    "username_format": "Username must be 3–30 characters using lowercase letters, numbers and underscores.",
+    "username_taken": "This username is already taken. Try another one.",
+    "email_invalid": "Please enter a valid email address.",
+    "password_required": "Please enter your password.",
+    "password_too_short": "Password must be at least 8 characters.",
+    "password_too_long": "Password must be at most 72 characters.",
+    "password_needs_letter": "Password must include at least one letter.",
+    "password_needs_number": "Password must include at least one number.",
+    "display_name_short": "Display name must be at least 2 characters.",
+    "display_name_long": "Display name must be at most 80 characters.",
+    "terms_required": "Please confirm the community principles to continue.",
+    "membership_required": "Please select at least one membership type.",
+    "bio_long": "Bio must be at most 600 characters.",
+    "passwords_mismatch": "Passwords do not match.",
+    "invalid_credentials": "The email or password is incorrect.",
+    "email_not_confirmed": "Please confirm your email address before signing in.",
+    "email_exists": "An account with this email already exists.",
+    "weak_password": "This password is too weak. Use a stronger password.",
+    "rate_limited": "Too many attempts. Please wait a moment and try again.",
+    "invalid_input": "Some fields are invalid. Please check the form and try again.",
+    "unexpected": "Something went wrong. Please try again.",
+    "supabase_not_configured": "Supabase is not configured yet.",
+    "not_authenticated": "Please sign in to continue.",
+    "not_authorized": "You do not have permission to perform this action.",
+    "profile_not_found": "Profile not found.",
+    "request_not_found": "Verification request not found.",
+    "request_pending": "You already have a pending verification request.",
+    "request_already_reviewed": "This request has already been reviewed.",
+    "invalid_decision": "Invalid review decision.",
+    "service_role_missing": "Account deletion needs SUPABASE_SERVICE_ROLE_KEY on the server.",
+    "delete_failed": "Could not delete the account. Please try again.",
+    "invalid_affiliation": "The selected faculty or department does not match the university.",
+    "invalid_department": "The selected department is invalid.",
+    "invalid_faculty": "The selected faculty is invalid.",
+    "verification_failed": "Could not submit the verification request.",
+    "unknown": "An unexpected error occurred."
+  }
+}
