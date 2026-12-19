@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { REPORT_MODERATION_ACTIONS, uuidSchema } from "@midad/shared";
 import { getActionContext } from "@/lib/action-utils";
 import { getErrorMessage } from "@/lib/errors";
+import { enforceUserRateLimit } from "@/lib/rate-limit";
 import { getSession } from "@/lib/session";
 import { formString, type FormState } from "@/lib/validation";
 
@@ -19,6 +20,9 @@ export async function reviewVerificationAction(
   }
   if (!session.user) {
     return { status: "error", message: dict.errors.not_authenticated };
+  }
+  if (!enforceUserRateLimit("admin:verification", session.user.id, 60, 60_000)) {
+    return { status: "error", message: dict.errors.rate_limited };
   }
 
   const requestId = formString(formData, "requestId");
@@ -66,6 +70,9 @@ export async function reviewReportAction(
   }
   if (!session.user) {
     return { status: "error", message: dict.errors.not_authenticated };
+  }
+  if (!enforceUserRateLimit("admin:report", session.user.id, 60, 60_000)) {
+    return { status: "error", message: dict.errors.rate_limited };
   }
 
   const parsedId = uuidSchema.safeParse(formString(formData, "reportId"));

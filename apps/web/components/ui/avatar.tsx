@@ -29,6 +29,7 @@ export function Avatar({
     >
       {src ? (
         <img
+          decoding="async"
           src={src}
           alt={name}
           className="size-full object-cover"

@@ -58,6 +58,8 @@ function ImageUploadBlock({
             <div className="flex h-24 w-44 items-center justify-center overflow-hidden rounded-xl border border-[var(--border)] bg-[var(--muted)]/40">
               {currentUrl ? (
                 <img
+                  decoding="async"
+                  loading="lazy"
                   src={currentUrl}
                   alt={label}
                   className="size-full object-cover"

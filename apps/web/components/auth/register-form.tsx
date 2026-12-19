@@ -130,10 +130,39 @@ export function RegisterForm({
         </Field>
       </div>
 
-      <label className="flex items-start gap-3 rounded-xl border border-[var(--border)] bg-[var(--muted)]/50 p-3.5 text-sm leading-relaxed">
-        <Checkbox name="acceptTerms" value="on" required className="mt-1" />
-        <span className="text-[var(--muted-foreground)]">{t.acceptTerms}</span>
-      </label>
+      <div className="flex items-start gap-3 rounded-xl border border-[var(--border)] bg-[var(--muted)]/50 p-3.5 text-sm leading-relaxed">
+        <Checkbox
+          id="register-accept-terms"
+          name="acceptTerms"
+          value="on"
+          required
+          className="mt-1"
+        />
+        <label
+          htmlFor="register-accept-terms"
+          className="text-[var(--muted-foreground)]"
+        >
+          {t.acceptTermsPrefix}
+          <Link
+            href={`/${locale}/terms`}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="font-semibold text-[var(--primary)] underline underline-offset-4"
+          >
+            {t.acceptTermsTerms}
+          </Link>
+          {t.acceptTermsAnd}
+          <Link
+            href={`/${locale}/privacy`}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="font-semibold text-[var(--primary)] underline underline-offset-4"
+          >
+            {t.acceptTermsPrivacy}
+          </Link>
+          {t.acceptTermsSuffix}
+        </label>
+      </div>
 
       <Button type="submit" size="lg" className="w-full" disabled={pending}>
         <UserPlus className="size-4" aria-hidden="true" />

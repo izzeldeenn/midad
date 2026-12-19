@@ -192,6 +192,7 @@ export function PortfolioGallery({
                   <div className="relative aspect-[4/3] overflow-hidden bg-[var(--muted)]">
                     {item.coverUrl ? (
                       <img
+                        decoding="async"
                         src={item.coverUrl}
                         alt={item.title}
                         loading="lazy"

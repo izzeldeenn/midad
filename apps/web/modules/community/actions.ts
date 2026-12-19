@@ -15,6 +15,7 @@ import { getErrorMessage } from "@/lib/errors";
 import { getDictionary } from "@/lib/i18n/get-dictionary";
 import { defaultLocale, isLocale, type Locale } from "@/lib/i18n/config";
 import type { Dictionary } from "@/lib/i18n/types";
+import { enforceUserRateLimit } from "@/lib/rate-limit";
 import { getSession } from "@/lib/session";
 import { processImageFile, removeStorageObjects } from "@/lib/storage";
 import type { CommentView } from "@/lib/community";
@@ -221,6 +222,9 @@ export async function createPostAction(
   if (!session.user || !session.profile) {
     return { status: "error", message: dict.errors.not_authenticated };
   }
+  if (!enforceUserRateLimit("community:create_post", session.user.id, 12, 10 * 60_000)) {
+    return { status: "error", message: dict.errors.rate_limited };
+  }
 
   const parsed = await parsePostFields(
     formData,
@@ -328,6 +332,9 @@ export async function updatePostAction(
   }
   if (!session.user || !session.profile) {
     return { status: "error", message: dict.errors.not_authenticated };
+  }
+  if (!enforceUserRateLimit("community:update_post", session.user.id, 30, 10 * 60_000)) {
+    return { status: "error", message: dict.errors.rate_limited };
   }
 
   const parsedId = parseWithSchema(
@@ -494,6 +501,9 @@ export async function deletePostAction(
   if (!session.user || !session.profile) {
     return { status: "error", message: dict.errors.not_authenticated };
   }
+  if (!enforceUserRateLimit("community:delete_post", session.user.id, 30, 10 * 60_000)) {
+    return { status: "error", message: dict.errors.rate_limited };
+  }
 
   const parsedId = parseWithSchema(
     postIdSchema,
@@ -558,6 +568,9 @@ export async function togglePostReactionAction(
   if (!session.user) {
     return { ok: false, message: dict.errors.not_authenticated };
   }
+  if (!enforceUserRateLimit("community:reaction", session.user.id, 120, 60_000)) {
+    return { ok: false, message: dict.errors.rate_limited };
+  }
 
   const parsedId = postIdSchema.safeParse(postId);
   if (!parsedId.success) {
@@ -598,6 +611,9 @@ export async function togglePostBookmarkAction(
   if (!session.user) {
     return { ok: false, message: dict.errors.not_authenticated };
   }
+  if (!enforceUserRateLimit("community:bookmark", session.user.id, 120, 60_000)) {
+    return { ok: false, message: dict.errors.rate_limited };
+  }
 
   const parsedId = postIdSchema.safeParse(postId);
   if (!parsedId.success) {
@@ -634,6 +650,9 @@ export async function toggleFollowAction(
   }
   if (!session.user) {
     return { ok: false, message: dict.errors.not_authenticated };
+  }
+  if (!enforceUserRateLimit("community:follow", session.user.id, 60, 60_000)) {
+    return { ok: false, message: dict.errors.rate_limited };
   }
 
   const parsedId = postIdSchema.safeParse(targetUserId);
@@ -674,6 +693,9 @@ export async function submitCommentAction(
   }
   if (!session.user || !session.profile) {
     return { ok: false, message: dict.errors.not_authenticated };
+  }
+  if (!enforceUserRateLimit("community:comment", session.user.id, 30, 5 * 60_000)) {
+    return { ok: false, message: dict.errors.rate_limited };
   }
 
   const parsed = parseWithSchema(
@@ -746,6 +768,9 @@ export async function deleteCommentAction(
   if (!session.user) {
     return { ok: false, message: dict.errors.not_authenticated };
   }
+  if (!enforceUserRateLimit("community:delete_comment", session.user.id, 60, 5 * 60_000)) {
+    return { ok: false, message: dict.errors.rate_limited };
+  }
 
   const parsedId = commentIdSchema.safeParse(commentId);
   if (!parsedId.success) {
@@ -786,6 +811,9 @@ export async function reportContentAction(
   }
   if (!session.user) {
     return { status: "error", message: dict.errors.not_authenticated };
+  }
+  if (!enforceUserRateLimit("community:report", session.user.id, 10, 60 * 60_000)) {
+    return { status: "error", message: dict.errors.rate_limited };
   }
 
   const parsed = parseWithSchema(

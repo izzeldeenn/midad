@@ -14,7 +14,7 @@ export function SiteFooter({
 
   return (
     <footer className="mt-20 border-t border-[var(--border)] bg-[var(--card)]/60">
-      <div className="mx-auto grid max-w-6xl gap-10 px-4 py-12 sm:px-6 md:grid-cols-[1.5fr_1fr_1fr]">
+      <div className="mx-auto grid max-w-6xl gap-10 px-4 py-12 sm:px-6 md:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr_1fr]">
         <div className="max-w-md space-y-4">
           <div className="flex items-center gap-2.5">
             <BrandMark size={30} />
@@ -106,6 +106,46 @@ export function SiteFooter({
           <p className="pt-2 text-xs leading-relaxed text-[var(--muted-foreground)]">
             {dict.footer.license}
           </p>
+        </div>
+
+        <div className="space-y-3">
+          <h2 className="text-xs font-bold uppercase tracking-[0.18em] text-[var(--muted-foreground)]">
+            {dict.footer.policies}
+          </h2>
+          <ul className="space-y-2 text-sm">
+            <li>
+              <Link
+                href={`/${locale}/privacy`}
+                className="text-[var(--muted-foreground)] hover:text-[var(--foreground)]"
+              >
+                {dict.footer.privacy}
+              </Link>
+            </li>
+            <li>
+              <Link
+                href={`/${locale}/terms`}
+                className="text-[var(--muted-foreground)] hover:text-[var(--foreground)]"
+              >
+                {dict.footer.terms}
+              </Link>
+            </li>
+            <li>
+              <Link
+                href={`/${locale}/copyright`}
+                className="text-[var(--muted-foreground)] hover:text-[var(--foreground)]"
+              >
+                {dict.footer.copyright}
+              </Link>
+            </li>
+            <li>
+              <Link
+                href={`/${locale}/safety`}
+                className="text-[var(--muted-foreground)] hover:text-[var(--foreground)]"
+              >
+                {dict.footer.safety}
+              </Link>
+            </li>
+          </ul>
         </div>
       </div>
 

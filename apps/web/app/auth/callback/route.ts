@@ -2,6 +2,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import { createServerClient } from "@supabase/ssr";
 import { getSupabaseEnv } from "@/lib/supabase/config";
 import { isLocale } from "@/lib/i18n/config";
+import { isSafeInternalPath } from "@/lib/security";
 
 export async function GET(request: NextRequest) {
   const { searchParams, origin } = request.nextUrl;
@@ -11,10 +12,9 @@ export async function GET(request: NextRequest) {
   const requestedLocale = searchParams.get("locale");
   const locale = isLocale(requestedLocale) ? requestedLocale : "ar";
   const rawNext = searchParams.get("next");
-  const safeNext =
-    rawNext && rawNext.startsWith("/") && !rawNext.startsWith("//")
-      ? rawNext
-      : `/${locale}/onboarding`;
+  const safeNext = isSafeInternalPath(rawNext)
+    ? rawNext
+    : `/${locale}/onboarding`;
 
   const env = getSupabaseEnv();
   if (!env.configured) {

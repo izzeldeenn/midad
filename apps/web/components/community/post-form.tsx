@@ -132,6 +132,8 @@ export function PostForm({
                   <div className="flex aspect-square items-center justify-center">
                     {item.url ? (
                       <img
+                        decoding="async"
+                        loading="lazy"
                         src={item.url}
                         alt=""
                         className="size-full object-cover"

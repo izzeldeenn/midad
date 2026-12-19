@@ -11,15 +11,17 @@ Browser (PWA-ready)
    │  RTL/LTR UI, React Server + Client Components
    ▼
 apps/web/proxy.ts
+   │  • Nonce-based CSP generation + x-nonce request header
    │  • Locale negotiation & /{locale} redirect
    │  • Supabase session refresh (cookie-based)
-   │  • Auth guard for protected segments
+   │  • Auth guard for protected segments (safe internal next path)
    ▼
 apps/web/app/[locale]/**
    │  Server Components: fetch data through Supabase (RLS enforced)
    │  Client Components: forms via useActionState
    ▼
 apps/web/modules/*/actions.ts  (Server Actions)
+   │  • Rate limiting (lib/rate-limit.ts)
    │  • Zod validation (packages/shared)
    │  • Auth + ownership checks
    │  • Calls Supabase / RPCs
@@ -48,9 +50,12 @@ Workspace packages are consumed directly from TypeScript source (`exports` point
 ```text
 apps/web/app/
 ├── manifest.ts                     # PWA manifest
+├── robots.ts                       # robots.txt (excludes private routes)
+├── sitemap.ts                      # localized sitemap.xml
 ├── globals.css                     # Tailwind v4 + design tokens + theme
 ├── auth/callback/route.ts          # Email confirm / OAuth / recovery code exchange
 ├── api/account/export/route.ts     # JSON export (authenticated)
+├── api/health/route.ts             # Monitoring health probe (no secrets)
 └── [locale]/                       # Root layout (html/body, dir=rtl|ltr)
     ├── layout.tsx                  # Header/footer, theme script, metadata
     ├── page.tsx                    # Public landing page
@@ -79,9 +84,13 @@ apps/web/app/
     ├── feed/[id]/edit/page.tsx     # Protected: edit/delete own post
     ├── bookmarks/page.tsx          # Protected: saved posts
     ├── search/page.tsx             # Unified search: posts, artworks, members
-    ├── challenges/page.tsx         # Phase 4+ preview
-    ├── learning/page.tsx           # Phase 4+ preview
-    └── marketplace/page.tsx        # Phase 4+ preview
+    ├── privacy/page.tsx            # Localized privacy policy
+    ├── terms/page.tsx              # Localized terms of use
+    ├── copyright/page.tsx          # Localized copyright/content policy
+    ├── safety/page.tsx             # Localized safety & abuse-reporting policy
+    ├── challenges/page.tsx         # Phase 5 preview
+    ├── learning/page.tsx           # Phase 6 preview
+    └── marketplace/page.tsx        # Phase 6 preview
 ```
 
 ### Module boundaries
@@ -95,7 +104,8 @@ apps/web/app/
 | Account | `modules/account/actions.ts` | permanent account deletion via service role + storage cleanup |
 | Community | `modules/community/actions.ts` | posts CRUD, post image processing/upload, comments, reaction/bookmark/follow toggles, reports |
 | Administration | `modules/admin/actions.ts` | verification review RPC, report moderation RPC |
-| Account | `modules/account/actions.ts` | permanent account deletion via service role + storage cleanup (avatars, artworks, posts) |
+
+Cross-cutting security helpers live in `lib/security.ts` (safe internal redirect validation, CSP builder), `lib/rate-limit.ts` (in-memory fixed-window limiter), `lib/logger.ts` (redacted JSON events), `lib/policies.ts` (policy metadata), and `lib/supabase/proxy.ts` (session refresh + nonce/CSP request header propagation). Policy pages share `components/layout/policy-page.tsx`.
 
 Artwork UI lives in `components/artworks` (`ArtworkForm`, `PortfolioGallery`, `ArtworkViewer`, `DeleteArtworkButton`); image validation, re-encoding and signed URL helpers live in `lib/storage.ts`. Community UI lives in `components/community` (`PostCard`, `PostActions`, `PostForm`, `CommentSection`, `FollowButton`, `ReportForm`, `PaginationNav`, `DeletePostButton`) with server-side read helpers and hydration in `lib/community.ts`. Future modules (`challenges`, `learning`, `marketplace`, etc.) follow the same pattern: UI in `components/<module>`, server actions in `modules/<module>`, data types in `packages/database`, schema in sequential migrations.
 
@@ -113,10 +123,10 @@ Artwork UI lives in `components/artworks` (`ArtworkForm`, `PortfolioGallery`, `A
 
 1. **Register** — `registerAction` validates input, checks `is_username_available` RPC, calls `supabase.auth.signUp` with metadata (`display_name`, `username`, `membership_type`, `locale`). A database trigger `handle_new_user` creates `profiles`, initial `memberships`, and the `member` role in `user_roles` atomically.
 2. **Email confirmation / recovery** — Supabase redirects to `/auth/callback?code=...&next=...`. The route handler exchanges the code (or verifies `token_hash`) and redirects to a safe relative `next` path. The `next` parameter is validated to start with `/` and not `//`.
-3. **Login** — `signInWithPassword` sets auth cookies through `@supabase/ssr`; server action redirects to a safe `next` path or locale home.
-4. **Session refresh** — `apps/web/proxy.ts` calls `updateSession` on non-API requests, refreshing tokens with `auth.getUser()` and copying updated cookies to any redirect response.
+3. **Login** — `signInWithPassword` sets auth cookies through `@supabase/ssr`; server action redirects to a safe `next` path or locale home. Safe paths are validated with `isSafeInternalPath()` (single leading slash, no `//`, backslashes or control/encoded-control characters), and auth actions are IP rate-limited.
+4. **Session refresh** — `apps/web/proxy.ts` generates a per-request CSP nonce, passes `x-nonce` and `Content-Security-Policy` request headers to `updateSession`, refreshes tokens with `auth.getUser()` and copies updated cookies to any redirect response. The layout reads `x-nonce` for the inline theme script.
 5. **Provider** — when Supabase env vars are missing or malformed, `getSupabaseEnv().configured` is `false`; proxy skips auth and pages render setup notices instead of crashing. Builds work without credentials.
-6. **Guards** — proxy guards `/onboarding`, `/settings`, `/admin`, `/bookmarks` and redirects unauthenticated users to `/{locale}/login?next=...`. Pages also re-check the session server-side. Admin additionally checks role assignments; permissions are enforced again in PostgreSQL RLS/RPCs.
+6. **Guards** — proxy guards `/onboarding`, `/settings`, `/admin`, `/bookmarks` and redirects unauthenticated users to `/{locale}/login?next=...` using a validated safe path. Pages also re-check the session server-side. Admin additionally checks role assignments; permissions are enforced again in PostgreSQL RLS/RPCs.
 
 ### Supabase clients
 
@@ -150,17 +160,21 @@ Artwork UI lives in `components/artworks` (`ArtworkForm`, `PortfolioGallery`, `A
 - Brand mark: nib/drop motif in `components/brand.tsx`, matching `public/icon.svg` and `icon-maskable.svg`.
 - Accessibility: skip link, semantic headings, visible focus rings, `aria-invalid`, `role="alert"`/`status`, `prefers-reduced-motion` handling, logical RTL/LTR spacing.
 
-## 8. Deployment
+## 8. Deployment & launch hardening
 
 - Frontend: Vercel or any Node host supporting Next.js 16 (`npm run build` / `npm run start`).
-- Database/Auth/Storage: Supabase hosted project.
-- Environment variables: copy `.env.example` to `apps/web/.env.local` (Next.js loads env files from the app directory); set `NEXT_PUBLIC_SITE_URL` to the production origin and add `/auth/callback` to Supabase Redirect URLs. Both the new publishable/secret key names and legacy anon/service-role names are supported.
-- CI: `.github/workflows/ci.yml` runs install, lint, typecheck and build on pushes and pull requests.
+- Database/Auth/Storage: Supabase hosted project; see [`OPERATIONS.md`](./OPERATIONS.md) for backups, monitoring and incident response.
+- Environment variables: copy `.env.example` to `apps/web/.env.local` (Next.js loads env files from the app directory); set `NEXT_PUBLIC_SITE_URL` to the production origin and add `/auth/callback` to Supabase Redirect URLs. Both the new publishable/secret key names and legacy anon/service-role names are supported. Optional `SUPABASE_DB_URL` is only for backup/restore scripts.
+- Security headers: `next.config.ts` sets `X-Content-Type-Options`, `Referrer-Policy`, `X-Frame-Options: DENY`, `X-DNS-Prefetch-Control`, `X-Permitted-Cross-Domain-Policies`, `Cross-Origin-Opener-Policy`, `Permissions-Policy`, and production-only HSTS. `proxy.ts` sets a nonce-based CSP (`'strict-dynamic'`, no `'unsafe-eval'` in production, `frame-ancestors 'none'`, Supabase connect/img origins) on localized HTML routes; API/auth callback routes return `NextResponse.next()` and rely on the static headers. The inline theme script uses the request nonce.
+- Monitoring: `/api/health` checks env + Supabase REST reachability (200/503, never returns secrets); `lib/logger.ts` emits redacted JSON events. `robots.ts`/`sitemap.ts` serve localized discovery metadata.
+- Testing: CI (`.github/workflows/ci.yml`) runs lint, typecheck, build, the executable RLS suite (`scripts/test-rls.sh`) and a production smoke test with degraded health allowed; operators run `scripts/smoke-test.sh <url>` after deployment.
 
 ## 9. Known limitations / next steps
 
-- Challenges, learning and marketplace are not implemented yet (later roadmap phases); they render coming-soon previews. The community feed, search, bookmarks and moderation tools are implemented in Phase 3.
+- Challenges, learning and marketplace are not implemented yet (Phase 5/6); they render coming-soon previews. The community feed, search, bookmarks and moderation tools are implemented in Phase 3.
 - Uploaded artwork and post images are re-encoded as WebP (artworks capped at 2560px, posts at 2048px; no separate thumbnail variants yet; browsers size the originals).
 - Verification uploads (`proof_url`) are schema-ready but no file upload UI yet; method is manual/student card with reviewer confirmation.
-- Email change flow, rate limiting, CSP, and service worker offline support are planned for the launch-preparation phase.
+- Email change flow and service worker offline support are not implemented yet.
+- Rate limiting is in-memory per instance; use a shared store or edge limiter if horizontally scaled (see `docs/OPERATIONS.md`).
 - Admin university/faculty/department CRUD UI is not built; seed data can be edited via SQL until an admin module is added.
+- Manual launch gates remain in [`LAUNCH_CHECKLIST.md`](./LAUNCH_CHECKLIST.md) (live staging verification, restore drill, mobile pass, legal review, operator contact channels).

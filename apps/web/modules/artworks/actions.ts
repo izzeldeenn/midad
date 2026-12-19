@@ -11,6 +11,7 @@ import {
 } from "@midad/shared";
 import { getActionContext } from "@/lib/action-utils";
 import { getErrorMessage } from "@/lib/errors";
+import { enforceUserRateLimit } from "@/lib/rate-limit";
 import { getSession } from "@/lib/session";
 import { processImageFile, removeStorageObjects } from "@/lib/storage";
 import {
@@ -207,6 +208,9 @@ export async function createArtworkAction(
   if (!session.user || !session.profile) {
     return { status: "error", message: dict.errors.not_authenticated };
   }
+  if (!enforceUserRateLimit("artworks:create", session.user.id, 15, 10 * 60_000)) {
+    return { status: "error", message: dict.errors.rate_limited };
+  }
 
   const parsed = parseArtworkFields(formData, dict);
   if (!parsed.success) {
@@ -343,6 +347,9 @@ export async function updateArtworkAction(
   }
   if (!session.user || !session.profile) {
     return { status: "error", message: dict.errors.not_authenticated };
+  }
+  if (!enforceUserRateLimit("artworks:update", session.user.id, 40, 10 * 60_000)) {
+    return { status: "error", message: dict.errors.rate_limited };
   }
 
   const parsedId = parseWithSchema(
@@ -516,6 +523,9 @@ export async function deleteArtworkAction(
   }
   if (!session.user || !session.profile) {
     return { status: "error", message: dict.errors.not_authenticated };
+  }
+  if (!enforceUserRateLimit("artworks:delete", session.user.id, 40, 10 * 60_000)) {
+    return { status: "error", message: dict.errors.rate_limited };
   }
 
   const parsedId = parseWithSchema(

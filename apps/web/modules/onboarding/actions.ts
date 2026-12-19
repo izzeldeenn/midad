@@ -5,6 +5,7 @@ import { redirect } from "next/navigation";
 import { onboardingSchema } from "@midad/shared";
 import { getActionContext } from "@/lib/action-utils";
 import { getErrorMessage } from "@/lib/errors";
+import { enforceUserRateLimit } from "@/lib/rate-limit";
 import { getSession } from "@/lib/session";
 import {
   formNullableString,
@@ -25,6 +26,9 @@ export async function saveOnboardingAction(
   }
   if (!session.user || !session.profile) {
     return { status: "error", message: dict.errors.not_authenticated };
+  }
+  if (!enforceUserRateLimit("onboarding:save", session.user.id, 20, 10 * 60_000)) {
+    return { status: "error", message: dict.errors.rate_limited };
   }
 
   const parsed = parseWithSchema(

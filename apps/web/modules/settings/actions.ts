@@ -10,6 +10,7 @@ import {
 } from "@midad/shared";
 import { getActionContext } from "@/lib/action-utils";
 import { getErrorMessage } from "@/lib/errors";
+import { enforceUserRateLimit } from "@/lib/rate-limit";
 import { getSession } from "@/lib/session";
 import {
   processImageFile,
@@ -38,6 +39,9 @@ export async function updateProfileAction(
   }
   if (!session.user || !session.profile) {
     return { status: "error", message: dict.errors.not_authenticated };
+  }
+  if (!enforceUserRateLimit("settings:profile", session.user.id, 30, 10 * 60_000)) {
+    return { status: "error", message: dict.errors.rate_limited };
   }
 
   const skills = Array.from(
@@ -152,6 +156,9 @@ export async function updateProfileImageAction(
   if (!session.user || !session.profile) {
     return { status: "error", message: dict.errors.not_authenticated };
   }
+  if (!enforceUserRateLimit("settings:image", session.user.id, 30, 10 * 60_000)) {
+    return { status: "error", message: dict.errors.rate_limited };
+  }
 
   const kindRaw = formString(formData, "kind");
   if (kindRaw !== "avatar" && kindRaw !== "cover") {
@@ -242,6 +249,9 @@ export async function updateMembershipsAction(
   if (!session.user || !session.profile) {
     return { status: "error", message: dict.errors.not_authenticated };
   }
+  if (!enforceUserRateLimit("settings:memberships", session.user.id, 30, 10 * 60_000)) {
+    return { status: "error", message: dict.errors.rate_limited };
+  }
 
   const selected = formStringArray(formData, "membershipTypes").filter((value) =>
     (MEMBERSHIP_TYPES as readonly string[]).includes(value),
@@ -279,6 +289,9 @@ export async function submitVerificationAction(
   }
   if (!session.user || !session.profile) {
     return { status: "error", message: dict.errors.not_authenticated };
+  }
+  if (!enforceUserRateLimit("settings:verification", session.user.id, 10, 60 * 60_000)) {
+    return { status: "error", message: dict.errors.rate_limited };
   }
 
   const parsed = parseWithSchema(

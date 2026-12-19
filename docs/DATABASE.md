@@ -153,26 +153,25 @@ Storage: `avatars` bucket is public-read for signed-in/anon users; authenticated
 
 `seed.sql` inserts Helwan University with Faculties of Fine Arts, Applied Arts and Art Education plus representative departments. It is idempotent (`on conflict do update`). Administrative staff can rename/add data later via SQL or a future admin UI.
 
-## Testing checklist before launch
+## Testing
 
-- [ ] Anon calling `get_public_profile` on a private profile gets no row.
-- [ ] Anon cannot select `profiles` directly (RLS denies).
-- [ ] A profile with `show_university = false` returns null academic IDs from `get_public_profile`.
-- [ ] A user cannot update another user's profile.
-- [ ] A user cannot insert a membership with `verified_at` set, or update memberships directly.
-- [ ] A user cannot insert into `user_roles` or read others' roles.
-- [ ] A university moderator can review requests only for their university.
-- [ ] Duplicate pending verification requests are rejected by the partial unique index.
-- [ ] Deleting `auth.users` cascades to profile, memberships, user_roles, verification_requests, artworks, artwork_media and artwork_tags.
-- [ ] Anon cannot select private/unlisted artworks directly or read another user's media metadata.
-- [ ] `get_artwork_detail` returns private works only to the owner and unlisted works only for public profiles.
-- [ ] A user cannot update/delete another user's artwork, media rows or storage objects.
-- [ ] `can_access_artwork_media` denies private works to non-owners and denies all works on private profiles to visitors.
-- [ ] Upload to the `artworks` bucket requires the path folder to match `auth.uid()` and an owned artwork id.
-- [ ] Private posts/comments are hidden from other users and anon via direct table reads and RPCs; unlisted posts are excluded from feeds but reachable via direct link/bookmark on public profiles.
-- [ ] A user cannot update/delete another user's post or comment, or link an artwork they do not own.
-- [ ] `toggle_post_reaction`, `toggle_post_bookmark`, `toggle_follow` require authentication, reject hidden/private targets, and prevent self-follow.
-- [ ] Reports are visible only to the reporter and moderators; duplicate open reports per reporter/target are rejected.
-- [ ] Only moderators can call `get_moderation_reports`/`review_report`; `remove_content` deletes the post/comment (or hides artwork/profile) and writes `moderation_actions` + `audit_logs`.
-- [ ] Post media storage objects are readable only via `can_access_post_media` and writable only under the owner's folder and owned post id.
-- [ ] Deleting an auth user cascades to their posts, comments, reactions, bookmarks and follows.
+The Phase 1–3 checklist is now automated in executable form:
+
+```bash
+bash scripts/test-rls.sh
+```
+
+This starts a disposable local PostgreSQL 16 cluster, loads `supabase/tests/stub_supabase.sql`, applies all migrations, and runs `supabase/tests/rls_test.sql` against roles `anon` and `authenticated` (rolled back at the end). CI runs it on every push/PR. See [`supabase/tests/README.md`](../supabase/tests/README.md) for coverage and the staging Supabase verification steps.
+
+Covered invariants:
+
+- RLS enabled on every `public` table.
+- Public profile RPC masks hidden academic fields; private profiles and their memberships are hidden; direct `profiles` reads are self/moderator only.
+- Users cannot change other profiles, self-grant roles, insert verified memberships or review verification requests; scoped university moderators can approve only their own university and approval writes `audit_logs`.
+- Artwork ownership, `public`/`unlisted`/`private` visibility via table reads and `get_artwork_detail`, public-profile requirement, media metadata RLS and `search_artworks` scoping.
+- Community post/comment visibility, feed exclusion of unlisted/private/private-profile posts, linked-artwork ownership trigger, reactions/bookmarks/follows RPC checks and bookmark privacy.
+- Report visibility/duplicates, moderator-only review, content removal and moderation/audit logging.
+- Storage folder ownership for `avatars`, `artworks` and `posts`, owned artwork/post requirement, and private object reads denied to anon/other users.
+- Account deletion cascades from `auth.users` to profile, artworks, posts and related rows.
+
+Phase 4 introduced no schema migration (security headers, policies, rate limiting and ops scripts only); `apply_all.sql` and `apply_phase3.sql` remain the latest combined SQL files.

@@ -1,5 +1,10 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { defaultLocale, isLocale, locales } from "@/lib/i18n/config";
+import {
+  buildContentSecurityPolicy,
+  isSafeInternalPath,
+} from "@/lib/security";
+import { getSupabaseEnv } from "@/lib/supabase/config";
 import { updateSession } from "@/lib/supabase/proxy";
 
 const PROTECTED_SEGMENTS = ["onboarding", "settings", "admin", "bookmarks"];
@@ -32,6 +37,13 @@ export async function proxy(request: NextRequest) {
     return NextResponse.next();
   }
 
+  const nonce = Buffer.from(crypto.randomUUID()).toString("base64");
+  const csp = buildContentSecurityPolicy({
+    nonce,
+    isDev: process.env.NODE_ENV === "development",
+    supabaseUrl: getSupabaseEnv().url,
+  });
+
   const segments = pathname.split("/").filter(Boolean);
   const firstSegment = segments[0];
 
@@ -41,6 +53,7 @@ export async function proxy(request: NextRequest) {
     url.pathname = `/${locale}${pathname === "/" ? "" : pathname}`;
     url.search = search;
     const redirect = NextResponse.redirect(url);
+    redirect.headers.set("Content-Security-Policy", csp);
     redirect.cookies.set("NEXT_LOCALE", locale, {
       path: "/",
       maxAge: 60 * 60 * 24 * 365,
@@ -57,13 +70,21 @@ export async function proxy(request: NextRequest) {
       pathWithoutLocale.startsWith(`/${protectedSegment}/`),
   );
 
-  const { response, user } = await updateSession(request);
+  const { response, user } = await updateSession(request, {
+    "x-nonce": nonce,
+    "Content-Security-Policy": csp,
+  });
+  response.headers.set("Content-Security-Policy", csp);
 
   if (!user && isProtected) {
     const url = request.nextUrl.clone();
     url.pathname = `/${locale}/login`;
-    url.search = `?next=${encodeURIComponent(pathWithoutLocale + search)}`;
+    const safeNext = isSafeInternalPath(pathWithoutLocale + search)
+      ? pathWithoutLocale + search
+      : `/${locale}`;
+    url.search = `?next=${encodeURIComponent(safeNext)}`;
     const redirect = NextResponse.redirect(url);
+    redirect.headers.set("Content-Security-Policy", csp);
     copyCookies(response, redirect);
     return redirect;
   }
@@ -76,6 +97,7 @@ export async function proxy(request: NextRequest) {
     url.pathname = `/${locale}`;
     url.search = "";
     const redirect = NextResponse.redirect(url);
+    redirect.headers.set("Content-Security-Policy", csp);
     copyCookies(response, redirect);
     return redirect;
   }

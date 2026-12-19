@@ -1,7 +1,8 @@
 "use client";
 
 import { useActionState, useEffect, useState } from "react";
-import { Flag, X } from "lucide-react";
+import Link from "next/link";
+import { Flag, ShieldCheck, X } from "lucide-react";
 import { Alert, Button, Field, Select, Textarea } from "@midad/ui";
 import {
   MAX_REPORT_DETAILS_LENGTH,
@@ -139,6 +140,15 @@ export function ReportForm({
                     {pending ? t.submitting : t.submit}
                   </Button>
                 </div>
+                <Link
+                  href={`/${locale}/safety`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1.5 text-xs font-medium text-[var(--muted-foreground)] underline underline-offset-4 hover:text-[var(--foreground)]"
+                >
+                  <ShieldCheck className="size-3.5" aria-hidden="true" />
+                  {t.policyLink}
+                </Link>
               </form>
             )}
           </div>

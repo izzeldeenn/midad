@@ -34,3 +34,32 @@ jobs:
         run: npm run build
         env:
           NEXT_TELEMETRY_DISABLED: "1"
+
+      - name: Database RLS tests
+        run: |
+          if ! command -v initdb >/dev/null 2>&1; then
+            PG_BIN="$(ls -d /usr/lib/postgresql/*/bin 2>/dev/null | sort -V | tail -n 1 || true)"
+            if [ -n "$PG_BIN" ]; then export PATH="$PG_BIN:$PATH"; fi
+          fi
+          if ! command -v initdb >/dev/null 2>&1; then
+            sudo apt-get update
+            sudo apt-get install -y postgresql
+            PG_BIN="$(ls -d /usr/lib/postgresql/*/bin | sort -V | tail -n 1)"
+            export PATH="$PG_BIN:$PATH"
+          fi
+          bash scripts/test-rls.sh
+
+      - name: Smoke test (production server)
+        run: |
+          npm run start -w @midad/web -- -p 3100 > /tmp/midad-server.log 2>&1 &
+          SERVER_PID=$!
+          trap 'kill "$SERVER_PID" 2>/dev/null || true' EXIT
+          for _ in $(seq 1 30); do
+            if curl -s -o /dev/null http://127.0.0.1:3100/ar; then
+              break
+            fi
+            sleep 1
+          done
+          SMOKE_ALLOW_DEGRADED=1 bash scripts/smoke-test.sh http://127.0.0.1:3100
+        env:
+          NEXT_TELEMETRY_DISABLED: "1"

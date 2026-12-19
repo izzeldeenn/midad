@@ -7,6 +7,7 @@
 1. Read [`PRODUCT_SPEC.md`](./PRODUCT_SPEC.md) — especially the "ما لا يستهدفه الإصدار الأول" section to avoid scope creep.
 2. Read [`ARCHITECTURE.md`](./ARCHITECTURE.md), [`DATABASE.md`](./DATABASE.md) and [`SECURITY.md`](./SECURITY.md).
 3. Check open issues / discuss significant changes before starting large work.
+4. Skim [`LAUNCH_CHECKLIST.md`](./LAUNCH_CHECKLIST.md) and [`OPERATIONS.md`](./OPERATIONS.md) for launch/security constraints.
 
 ## Development setup
 
@@ -21,8 +22,9 @@ Apply migrations and seed to your Supabase project (see [`DATABASE.md`](./DATABA
 Useful checks before opening a PR:
 
 ```bash
-npm run check   # ESLint + TypeScript
-npm run build   # production build
+npm run check          # ESLint + TypeScript
+npm run build          # production build
+bash scripts/test-rls.sh   # executable RLS/permissions tests (local PostgreSQL)
 ```
 
 ## Coding guidelines
@@ -40,22 +42,22 @@ npm run build   # production build
 - Add a new migration file `supabase/migrations/000N_description.sql`; do not rewrite history of already-applied migrations.
 - Every new table: UUID primary key, foreign keys, indexes for common lookups, `timestamptz` defaults, and **RLS enabled with explicit policies**.
 - Prefer RPCs (`SECURITY DEFINER` with pinned `search_path`, explicit grants) for privileged multi-table operations.
-- Update [`DATABASE.md`](./DATABASE.md) and RLS test notes when schema/policies change.
-- Never seed real personal data. Use fictional/placeholder data.
+- Update [`DATABASE.md`](./DATABASE.md) and add assertions to `supabase/tests/rls_test.sql` (run `scripts/test-rls.sh`) when schema/policies change.
+- Never seed real personal data or fake user accounts. Use fictional/placeholder test fixtures only in tests.
 
 ## Commit & pull request process
 
 1. Fork the repository and create a branch from `main` (e.g. `feat/artworks-upload`, `fix/i18n-rtl-spacing`).
 2. Keep commits focused and messages in imperative mood; Arabic or English are both acceptable.
 3. Fill the PR description: what changed, why, screenshots for UI changes (light/dark, ar/en), and how it was tested.
-4. Ensure CI (lint, typecheck, build) passes.
+4. Ensure CI (lint, typecheck, build, RLS tests, smoke test) passes.
 5. Request review; at least one maintainer approval is required before merge.
 
 ## Good first contributions
 
 - Improve Arabic/English copy and accessibility labels.
-- Add policy pages (privacy, terms, copyright) in both languages.
-- Add pgTAP tests for RLS policies under `supabase/tests/`.
+- Improve policy copy/clarity in both languages (keep `ar.json`/`en.json` structurally identical and update `policies.common.updatedDate`).
+- Extend RLS/permission tests or small UI polish/accessibility fixes.
 - Improve responsive polish and reduced-motion support.
 - Documentation improvements and setup troubleshooting.
 

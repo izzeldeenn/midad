@@ -49,7 +49,12 @@
     "tagline": "An independent, open-source digital community for art students, graduates and artists.",
     "principle": "Core features are free. We never sell member data or artwork.",
     "rights": "All rights reserved to their respective owners.",
-    "license": "Source code: AGPL-3.0-or-later (proposed)"
+    "license": "Source code: AGPL-3.0-or-later (proposed)",
+    "policies": "Policies",
+    "privacy": "Privacy Policy",
+    "terms": "Terms of Use",
+    "copyright": "Copyright Policy",
+    "safety": "Safety & Reporting"
   },
   "landing": {
     "eyebrow": "Independent · Open source · Community-owned",
@@ -229,12 +234,16 @@
       "password": "Password",
       "passwordHint": "At least 8 characters, including a letter and a number.",
       "membership": "Membership type",
-      "acceptTerms": "I agree to the community principles and confirm that the work I share belongs to me.",
       "submit": "Create account",
       "haveAccount": "Already have an account?",
       "signIn": "Sign in",
       "checkEmailTitle": "Check your inbox",
-      "checkEmailBody": "We sent you a confirmation link to finish creating your account. After confirming, sign in to complete your profile."
+      "checkEmailBody": "We sent you a confirmation link to finish creating your account. After confirming, sign in to complete your profile.",
+      "acceptTermsPrefix": "I agree to the ",
+      "acceptTermsTerms": "Terms of Use",
+      "acceptTermsAnd": "and the ",
+      "acceptTermsPrivacy": "Privacy Policy",
+      "acceptTermsSuffix": ", and confirm that the work I share belongs to me."
     },
     "forgot": {
       "title": "Reset your password",
@@ -837,7 +846,8 @@
       "submitting": "Sending…",
       "cancel": "Cancel",
       "submitted": "Report submitted. Thank you for helping keep the community safe.",
-      "close": "Close"
+      "close": "Close",
+      "policyLink": "Safety & reporting policy"
     },
     "bookmarks": {
       "title": "Saved posts",
@@ -863,6 +873,337 @@
       "noResultsTitle": "No results",
       "noResultsBody": "Try different keywords or check the spelling.",
       "viewProfile": "View profile"
+    }
+  },
+  "policies": {
+    "common": {
+      "updatedLabel": "Last updated",
+      "updatedDate": "December 2026",
+      "backHome": "Back to home",
+      "contactNote": "For any question or request about this policy, use the in-platform report tool or the official contact channels announced by the MIDĀD operator.",
+      "related": "Related policies"
+    },
+    "privacy": {
+      "title": "Privacy Policy",
+      "subtitle": "How we collect, use and protect your data, and the controls you have over it.",
+      "intro": "Your privacy is a core part of MIDĀD’s principles. This policy explains what data we collect when you use the platform, why we collect it, who we share it with, and how you can control or delete it.",
+      "sections": [
+        {
+          "heading": "1. Data we collect",
+          "body": [
+            "We collect only the data needed to operate accounts, profiles and the community. We do not ask for data the platform does not need to provide its services."
+          ],
+          "items": [
+            "Account data: display name, username, email address and password stored hashed by our authentication provider (Supabase Auth).",
+            "Profile data: bio, avatar and cover images, skills, external links, memberships and optional university affiliation details.",
+            "Content you publish: artworks and their images, posts, comments, reactions, bookmarks and follows.",
+            "Reporting and moderation data: reports you submit or that concern your content, and related moderation decisions and audit logs.",
+            "Limited technical data: IP address, basic request information and essential browser preferences used for security, abuse prevention and troubleshooting.",
+            "Local browser data: language preference (NEXT_LOCALE), light/dark theme preference and the Supabase sign-in session cookie."
+          ]
+        },
+        {
+          "heading": "2. How we use data",
+          "body": [
+            "We use data only to operate the platform and improve its security and experience, for the following purposes:"
+          ],
+          "items": [
+            "Creating your account, signing you in, managing memberships and reviewing academic verification when requested.",
+            "Displaying your profile, artworks and posts according to the privacy settings you choose.",
+            "Enabling community interaction: comments, reactions, following, bookmarks and search.",
+            "Reviewing reports, taking moderation decisions and protecting the community from abuse.",
+            "Maintaining the service, preventing misuse and meeting applicable legal obligations."
+          ]
+        },
+        {
+          "heading": "3. Privacy and visibility controls",
+          "body": [
+            "The platform gives you clear control over what others see. You can make your whole profile private, hide your academic details, or set visibility for each artwork and post individually."
+          ],
+          "items": [
+            "Public profile: visible to visitors only when enabled, and read through a dedicated function that masks hidden fields.",
+            "Hidden affiliation: when the university display option is off, university/faculty/department details are not returned to visitors.",
+            "Artwork and post visibility: public, unlisted (direct link only) or private (you only).",
+            "Private images are stored in private buckets and served through temporary signed URLs; however, others may keep copies of public content you choose to share."
+          ]
+        },
+        {
+          "heading": "4. Sharing and processors",
+          "body": [
+            "We never sell member data or artwork, never use your work to train AI systems, and show no tracking ads."
+          ],
+          "items": [
+            "Supabase: the database, authentication and storage provider used to run the platform.",
+            "Hosting provider: to serve the website and deliver requests.",
+            "Legal authorities: we may disclose data when required by applicable law or to protect the rights and safety of users, within the limits permitted by law.",
+            "We do not share your data with advertising networks or data brokers."
+          ]
+        },
+        {
+          "heading": "5. Retention and account deletion",
+          "body": [
+            "We keep your data while your account is active and for as long as needed to provide the service, maintain security and comply with the law. You can export your data as JSON from Account & data in Settings."
+          ],
+          "items": [
+            "Deleting your account removes your profile, memberships, artworks, posts, comments, reactions, follows and related records according to database cascades.",
+            "We also attempt to remove your uploaded files from storage when the account or content is deleted.",
+            "Periodic backups may retain data for a limited period until the next backup rotation; they are used only for recovery from failures.",
+            "Moderation and report records may be retained where necessary to prevent repeat abuse or meet legal requirements."
+          ]
+        },
+        {
+          "heading": "6. Your rights",
+          "body": [
+            "You can exercise your data rights through account settings or by contacting the platform operator:"
+          ],
+          "items": [
+            "Access and export your data in a readable format.",
+            "Correct or update your personal information.",
+            "Permanently delete your account and content.",
+            "Change privacy settings or withdraw consent for optional features.",
+            "Submit a complaint or request about the processing of your data."
+          ]
+        },
+        {
+          "heading": "7. Security and international transfers",
+          "body": [
+            "We use HTTPS, row-level security (RLS), strict separation of service keys from the browser, least-privilege access and rate limiting on forms. No internet transmission can be guaranteed 100% secure, so use a strong password and never share your credentials.",
+            "Data may be processed by service providers in countries other than yours; we rely on providers that apply appropriate contractual and security safeguards."
+          ],
+          "items": []
+        },
+        {
+          "heading": "8. Children and minors",
+          "body": [
+            "The platform is not directed to children under 13. If you are under 18, you are responsible for obtaining guardian consent under the laws of your country. The operator may request additional verification or remove accounts that do not meet these requirements."
+          ],
+          "items": []
+        },
+        {
+          "heading": "9. Updates and contact",
+          "body": [
+            "We may update this policy when features are added or legal requirements change, and we will publish the new update date at the top of the page. Continuing to use the platform after material updates are published means you accept them unless the law requires otherwise."
+          ],
+          "items": []
+        }
+      ]
+    },
+    "terms": {
+      "title": "Terms of Use",
+      "subtitle": "The rules governing your use of the MIDĀD community, and your rights and responsibilities as a member.",
+      "intro": "By using MIDĀD or creating an account, you agree to these Terms. The platform is designed as a respectful space for artists and art students, and responsible use is essential to participation.",
+      "sections": [
+        {
+          "heading": "1. Eligibility and accounts",
+          "body": [
+            "You must be at least 13 years old and comply with the laws of your country when using the platform. You are responsible for the accuracy of your account information, the confidentiality of your password, and all activity carried out through your account."
+          ],
+          "items": [
+            "Do not create fake or multiple accounts to abuse the service or evade limits or moderation.",
+            "Report immediately if you believe your account has been compromised.",
+            "Do not impersonate another person, institution or the MIDĀD team."
+          ]
+        },
+        {
+          "heading": "2. Acceptable use",
+          "body": [
+            "You agree not to use the platform for unlawful, harmful or rights-infringing activity. Non-exhaustive examples include:"
+          ],
+          "items": [
+            "Harassment, threats, hate speech, bullying or discriminatory abuse.",
+            "Explicit or illegal sexual content, any exploitation of children, or private images shared without consent.",
+            "Piracy, copyright infringement or misattributing others’ work.",
+            "Malware, viruses, hacking attempts or harvesting member data.",
+            "Spam, unauthorised commercial advertising or automated repetitive posting.",
+            "Doxxing or exposing another person’s private information without permission."
+          ]
+        },
+        {
+          "heading": "3. Content ownership and licence",
+          "body": [
+            "You retain ownership of your artworks and the content you publish. We do not claim ownership of your creative work and will not use it for AI training or resell it without your explicit consent.",
+            "By creating and publishing content, you grant MIDĀD a non-exclusive, worldwide, royalty-free licence to store it, transform it for display, distribute it to users according to your chosen privacy settings, and operate backups. This licence ends when the content is deleted, except for temporary system and backup copies."
+          ],
+          "items": []
+        },
+        {
+          "heading": "4. Community standards and critique",
+          "body": [
+            "MIDĀD is a space for constructive art critique. Disagree with the idea without attacking the person, offer specific and respectful feedback, and respect others’ privacy and culture.",
+            "You are responsible for what you publish and for ensuring you have the right to share it, including crediting sources for quotations or direct inspiration."
+          ],
+          "items": []
+        },
+        {
+          "heading": "5. Moderation and enforcement",
+          "body": [
+            "We may review reports, remove or hide content that violates these Terms or our internal rules, and issue warnings, suspend accounts or delete accounts when necessary. Moderation actions are recorded in an audit log."
+          ],
+          "items": [
+            "You can report posts, comments, artworks and profiles using the in-platform reporting tool.",
+            "Reports are reviewed fairly and as promptly as possible, depending on moderator availability.",
+            "You may request reconsideration of a moderation action through official contact channels."
+          ]
+        },
+        {
+          "heading": "6. Service, changes and discontinuation",
+          "body": [
+            "The platform is provided as-is within available community resources, and we do not guarantee uninterrupted or error-free operation of every feature. We may pause, change or migrate features or close the platform with reasonable notice and allow data export where possible.",
+            "We may update these Terms from time to time. Continuing to use the platform after material changes take effect means you accept them."
+          ],
+          "items": []
+        },
+        {
+          "heading": "7. External links and future services",
+          "body": [
+            "The platform may link to external websites, and you are responsible for reviewing their policies. Future features such as advanced challenges, the learning hub and the marketplace will be subject to supplementary terms published before they are enabled."
+          ],
+          "items": []
+        },
+        {
+          "heading": "8. Ending use",
+          "body": [
+            "You may stop using the platform or delete your account at any time from account settings. Public content already shared in others’ copies or external indexes remains beyond our full technical control."
+          ],
+          "items": []
+        }
+      ]
+    },
+    "copyright": {
+      "title": "Copyright Policy",
+      "subtitle": "We protect artists’ rights and provide a clear path to report unauthorised use.",
+      "intro": "Every artwork published on MIDĀD remains the property of its creator. This policy explains the limited licence granted to the platform to operate its display, and how MIDĀD handles copyright reports.",
+      "sections": [
+        {
+          "heading": "1. Ownership of works",
+          "body": [
+            "You retain the moral and economic rights in the artworks, text and images you publish. Publishing on MIDĀD does not transfer ownership to the platform or to other users.",
+            "Republishing, modifying or commercially using others’ works without explicit permission from the rights holder is not allowed."
+          ],
+          "items": []
+        },
+        {
+          "heading": "2. Limited platform licence",
+          "body": [
+            "You grant MIDĀD a non-exclusive, royalty-free, revocable licence solely to operate the service, including:"
+          ],
+          "items": [
+            "Storing images and files in platform systems and including them in backups.",
+            "Transforming images (for example resizing to WebP and stripping metadata) to improve delivery and protect privacy.",
+            "Displaying content to you, visitors or members according to your chosen visibility (public/unlisted/private).",
+            "Generating temporary signed URLs for protected images and linking posts to portfolio works."
+          ]
+        },
+        {
+          "heading": "3. Uploader responsibility",
+          "body": [
+            "When you upload a work, you represent that you own it or have explicit permission to publish it, and that it does not infringe third-party rights. You alone are responsible for any claim arising from content you upload."
+          ],
+          "items": []
+        },
+        {
+          "heading": "4. Reporting copyright infringement",
+          "body": [
+            "If you are a rights holder or authorised agent and believe content on MIDĀD copies your work, you can submit a report using the in-platform report tool on the post, artwork or profile and select the \"Copyright\" reason. A report should include:"
+          ],
+          "items": [
+            "A description of the protected work you claim and enough information to identify it.",
+            "The URL or location of the allegedly infringing content on the platform.",
+            "A good-faith statement that the use is unauthorised.",
+            "Your contact details and confirmation that you own the work or are authorised to act.",
+            "Any useful supporting evidence (prior publication links, registration certificates, etc.)."
+          ]
+        },
+        {
+          "heading": "5. Review and takedown process",
+          "body": [
+            "The moderation team reviews copyright reports and may hide or remove the reported content temporarily or permanently, notify the uploader, and record the decision and reason in moderation logs.",
+            "The uploader may respond or request review through official contact channels with proof of ownership or licence. Content may be restored if a valid licence is shown or the claim is accepted, while the platform keeps a record of the decision."
+          ],
+          "items": []
+        },
+        {
+          "heading": "6. Repeat infringement",
+          "body": [
+            "Accounts that repeatedly or intentionally infringe copyright may be suspended or deleted. When an account is deleted, its artworks and associated images are removed according to the established deletion process."
+          ],
+          "items": []
+        },
+        {
+          "heading": "7. Source code licence",
+          "body": [
+            "The source code licence for MIDĀD is separate from ownership of user content. The proposed code licence is AGPL-3.0-or-later; the final licence will be announced in the project repository after legal review."
+          ],
+          "items": []
+        }
+      ]
+    },
+    "safety": {
+      "title": "Safety & Reporting Abuse",
+      "subtitle": "How to report abusive or unwanted content, and how we handle reports and protect the community.",
+      "intro": "MIDĀD is a community for artists, and its safe environment is a shared responsibility between members and the moderation team. If you encounter abusive or rule-breaking content, you can report it quickly from inside the platform.",
+      "sections": [
+        {
+          "heading": "1. Reporting path",
+          "body": [
+            "We provide a \"Report\" action on posts, comments, artworks and profiles. Reporting requires sign-in to keep reports serious and follow-up possible."
+          ],
+          "items": [
+            "Choose the appropriate reason: Spam, harassment or bullying, copyright infringement, inappropriate content, or other.",
+            "Add a short description if you wish, then submit the report.",
+            "The same member cannot submit duplicate open reports for the same target.",
+            "Only the reporter and the moderation team can see the report; the content owner cannot."
+          ]
+        },
+        {
+          "heading": "2. What happens after a report?",
+          "body": [
+            "The report appears in the moderation dashboard for authorised moderators. A moderator may dismiss it without action, resolve it, or remove the offending content. All decisions are recorded with reason and time in audit logs."
+          ],
+          "items": [
+            "We review reports according to severity and team availability, and do not guarantee a fixed response time during the initial launch phase.",
+            "We may contact you if we need clarification about a report.",
+            "Abusing the reporting system may result in account restrictions."
+          ]
+        },
+        {
+          "heading": "3. Prohibited content",
+          "body": [
+            "Content or behaviour that violates the Terms of Use or local laws is not allowed, including:"
+          ],
+          "items": [
+            "Threats, harassment, hate speech, bullying or impersonation.",
+            "Explicit or illegal sexual content, or any abuse of children.",
+            "Sharing private images or personal information of others without consent.",
+            "Copyright infringement or claiming others’ work as your own.",
+            "Spam, malicious links, fraud attempts or data harvesting.",
+            "Any attempt to probe vulnerabilities or attack the platform or member accounts."
+          ]
+        },
+        {
+          "heading": "4. Privacy and personal safety",
+          "body": [
+            "Use the privacy controls in your profile to manage your visibility and information. Never share your password or sign-in codes, and do not post sensitive information about yourself or others.",
+            "Uploaded images are validated and re-encoded to strip metadata (EXIF), but always avoid uploading images containing information you do not want to share."
+          ],
+          "items": []
+        },
+        {
+          "heading": "5. Contact and emergencies",
+          "body": [
+            "MIDĀD is not an emergency service and does not provide legal or mental-health advice. If you are in immediate danger or facing a legal threat, contact the appropriate authorities in your country first, then report to us on the platform.",
+            "To report a security vulnerability, avoid public disclosure and share details privately with the project maintainers. Do not include real user data in reports."
+          ],
+          "items": []
+        },
+        {
+          "heading": "6. Transparency",
+          "body": [
+            "We are committed to clear moderation policies and auditable records. Future measures such as two-factor authentication or blocking tools may be added as needed, and any material changes to this policy will be announced."
+          ],
+          "items": []
+        }
+      ]
     }
   }
 }

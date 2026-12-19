@@ -6,15 +6,15 @@ Guidelines for AI coding agents and contributors working in this repository.
 
 - **مِداد / MIDĀD** is an independent, open-source digital community for art students, graduates and artists.
 - The canonical product, UX, architecture and roadmap specification is [`docs/PRODUCT_SPEC.md`](docs/PRODUCT_SPEC.md). Read it before making product decisions.
-- Current implementation covers Phase 0 (foundation) + Phase 1 (Core Foundation) + Phase 2 (Profiles & Portfolio) + Phase 3 (Community: feed, posts, comments, reactions, bookmarks, follows, search, reports, moderation tools). Do not jump ahead to Phase 4+ modules (challenges, learning, marketplace) without an explicit request; prepare migrations and docs incrementally instead of creating every table at once.
+- Current implementation covers Phase 0 (foundation) + Phase 1 (Core Foundation) + Phase 2 (Profiles & Portfolio) + Phase 3 (Community: feed, posts, comments, reactions, bookmarks, follows, search, reports, moderation tools) + Phase 4 (Launch Preparation: policies, CSP/security headers, rate limiting, health/logging, RLS tests, backup/restore/smoke scripts, docs). Remaining launch gates are manual and tracked in `docs/LAUNCH_CHECKLIST.md`. Do not jump ahead to Phase 5/6 modules (challenges, learning, marketplace) without an explicit request; prepare migrations and docs incrementally instead of creating every table at once.
 - Default locale is Arabic (`ar`, RTL). English (`en`, LTR) is a first-class supported locale.
 
 ## Stack & commands
 
 - Monorepo via npm workspaces: `apps/web` (Next.js 16 App Router, React 19, Tailwind v4, TypeScript strict), `packages/{config,shared,ui,database}`, `supabase/`.
 - Node 22. Install: `npm install`.
-- Dev: `npm run dev`. Build: `npm run build`. Lint: `npm run lint`. Types: `npm run typecheck`. Combined: `npm run check`.
-- Always run `npm run check` and `npm run build` before claiming work is done.
+- Dev: `npm run dev`. Build: `npm run build`. Lint: `npm run lint`. Types: `npm run typecheck`. Combined: `npm run check`. RLS tests: `bash scripts/test-rls.sh`. Post-deploy smoke: `bash scripts/smoke-test.sh <url>` (use `SMOKE_ALLOW_DEGRADED=1` locally without Supabase).
+- Always run `npm run check`, `npm run build`, and `bash scripts/test-rls.sh` (when touching SQL/policies) before claiming work is done.
 - No Supabase credentials are required for build; code must degrade gracefully when env vars are missing.
 
 ## Next.js 16 rules
@@ -44,6 +44,7 @@ Guidelines for AI coding agents and contributors working in this repository.
 - Privileged membership changes go through RPCs (`set_my_memberships`, `review_verification_request`), not direct table updates.
 - Community reads use `get_feed_posts`, `get_post_detail`, `get_post_comments`, `search_public_profiles` and `search_artworks` so private/unlisted content and private profiles never leak through direct table queries. Post images live in the private `posts` bucket (`{user_id}/{post_id}/{uuid}.webp`) and are served via signed URLs.
 - Moderation goes through `is_moderator()` policies and the `review_report` RPC; reports are only visible to their reporter and moderators.
+- Security baseline: nonce-based CSP is generated in `apps/web/proxy.ts` (`lib/security.ts`) and the nonce is passed through request headers; any inline script must receive the nonce. Redirects must use `isSafeInternalPath()`. Server Actions must call the rate-limit helpers in `apps/web/lib/rate-limit.ts`. Policy pages read from `messages/{ar,en}.json` via `lib/policies.ts`; keep both dictionaries structurally identical. Server logs use `lib/logger.ts` (never log secrets/raw request bodies).
 - Use helper functions `is_admin()`, `is_moderator()`, `can_moderate_university()` in policies. Keep `search_path` pinned in `SECURITY DEFINER` functions and revoke `public` execute grants then grant to specific roles.
 - Write migrations as new sequential files in `supabase/migrations/`. Never edit an already-applied migration for production; for pre-release fixes edit the latest migration only when appropriate and note it.
 - Never commit `.env.local`, secrets, or real student data.
@@ -51,5 +52,6 @@ Guidelines for AI coding agents and contributors working in this repository.
 ## Testing expectations
 
 - Run typecheck, lint and production build for every change.
-- For database/policy changes, add or update RLS test instructions in `supabase/tests/` and verify manually against a Supabase instance when available.
+- For database/policy changes, extend the executable suite in `supabase/tests/rls_test.sql` and run `scripts/test-rls.sh`; verify manually against a staging Supabase instance when available. Never commit real user data or Storage objects.
+- For operations/security changes, keep `docs/SECURITY.md`, `docs/OPERATIONS.md` and `docs/LAUNCH_CHECKLIST.md` in sync.
 - For UI changes, verify `/ar` and `/en`, mobile and desktop, light and dark mode, keyboard focus, and both RTL/LTR.

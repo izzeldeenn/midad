@@ -1,5 +1,6 @@
 import type { z } from "zod";
 import type { Dictionary } from "@/lib/i18n/types";
+import { isSafeInternalPath } from "@/lib/security";
 
 export type FormState = {
   status: "idle" | "error" | "success";
@@ -56,7 +57,7 @@ export function parseWithSchema<T extends z.ZodType>(
 }
 
 export function safeNextPath(raw: string | null | undefined, locale: string): string {
-  if (raw && raw.startsWith("/") && !raw.startsWith("//")) {
+  if (isSafeInternalPath(raw)) {
     return raw;
   }
   return `/${locale}`;

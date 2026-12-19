@@ -8,10 +8,31 @@ export interface SessionUpdateResult {
   user: User | null;
 }
 
+function buildRequestHeaders(
+  request: NextRequest,
+  extraHeaders?: Record<string, string>,
+): Headers {
+  const headers = new Headers(request.headers);
+  const cookieHeader = request.cookies
+    .getAll()
+    .map((cookie) => `${cookie.name}=${cookie.value}`)
+    .join("; ");
+  if (cookieHeader) headers.set("cookie", cookieHeader);
+  if (extraHeaders) {
+    for (const [key, value] of Object.entries(extraHeaders)) {
+      headers.set(key, value);
+    }
+  }
+  return headers;
+}
+
 export async function updateSession(
   request: NextRequest,
+  extraRequestHeaders?: Record<string, string>,
 ): Promise<SessionUpdateResult> {
-  let response = NextResponse.next({ request });
+  let response = NextResponse.next({
+    request: { headers: buildRequestHeaders(request, extraRequestHeaders) },
+  });
   const env = getSupabaseEnv();
 
   if (!env.configured) {
@@ -27,7 +48,11 @@ export async function updateSession(
         cookiesToSet.forEach(({ name, value }) => {
           request.cookies.set(name, value);
         });
-        response = NextResponse.next({ request });
+        response = NextResponse.next({
+          request: {
+            headers: buildRequestHeaders(request, extraRequestHeaders),
+          },
+        });
         cookiesToSet.forEach(({ name, value, options }) => {
           response.cookies.set(name, value, options);
         });

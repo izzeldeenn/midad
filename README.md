@@ -4,7 +4,7 @@
 An independent, open-source digital community for art students, graduates and artists.
 
 - **الوثيقة المرجعية الكاملة:** [`docs/PRODUCT_SPEC.md`](docs/PRODUCT_SPEC.md) (التأسيس + PRD + التصميم التقني + خطة التنفيذ)
-- **الحالة الحالية:** المرحلة صفر (التأسيس) + المرحلة الأولى (Core Foundation) + المرحلة الثانية (Profiles & Portfolio) + المرحلة الثالثة (Community) — انظر [ما تم تنفيذه](#ما-تم-تنفيذه-حتى-الآن)
+- **الحالة الحالية:** المرحلة صفر (التأسيس) + المرحلة الأولى (Core Foundation) + المرحلة الثانية (Profiles & Portfolio) + المرحلة الثالثة (Community) + المرحلة الرابعة (Launch Preparation) — انظر [ما تم تنفيذه](#ما-تم-تنفيذه-حتى-الآن)
 
 ---
 
@@ -59,8 +59,13 @@ An independent, open-source digital community for art students, graduates and ar
 ├── supabase/
 │   ├── migrations/              # ترحيلات قاعدة البيانات
 │   ├── seed.sql                 # البيانات الأولية (الجامعات والأقسام)
-│   └── tests/                   # ملاحظات واختبارات RLS اللاحقة
-├── docs/                        # المعمارية، قاعدة البيانات، الأمان، المساهمة
+│   └── tests/                   # اختبارات RLS/الصلاحيات القابلة للتنفيذ (PostgreSQL محلي)
+├── scripts/
+│   ├── test-rls.sh              # تشغيل اختبارات RLS على عنقود PostgreSQL مؤقت
+│   ├── backup.sh                # نسخ احتياطي موثّق لقاعدة البيانات (pg_dump)
+│   ├── restore.sh               # استعادة نسخة احتياطية إلى قاعدة مستهدفة
+│   └── smoke-test.sh            # فحص ما بعد النشر (صفحات، ترويسات، CSP، صحة)
+├── docs/                        # المعمارية، قاعدة البيانات، الأمان، العمليات، قائمة الإطلاق، المساهمة
 ├── .github/workflows/ci.yml     # CI
 ├── AGENTS.md                    # إرشادات وكلاء البرمجة
 └── docs/PRODUCT_SPEC.md         # وثيقة المنتج الكاملة
@@ -130,6 +135,8 @@ NEXT_PUBLIC_SUPABASE_URL=https://your-project-ref.supabase.co
 NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=your-publishable-key
 SUPABASE_SECRET_KEY=your-secret-key   # خادم فقط — لحذف الحساب
 NEXT_PUBLIC_SITE_URL=http://localhost:3000
+# اختياري للسكربتات فقط (لا يُعرض للمتصفح): اتصال PostgreSQL المباشر للنسخ الاحتياطي
+# SUPABASE_DB_URL=postgresql://postgres:<password>@db.<ref>.supabase.co:5432/postgres
 ```
 
 > المشاريع الأقدم تستخدم `NEXT_PUBLIC_SUPABASE_ANON_KEY` و`SUPABASE_SERVICE_ROLE_KEY`؛ الكود يدعم الاسمين.
@@ -144,6 +151,10 @@ npm run typecheck  # فحص TypeScript
 npm run lint       # ESLint
 npm run build      # بناء الإنتاج
 npm run check      # lint + typecheck
+
+bash scripts/test-rls.sh                         # اختبارات RLS والصلاحيات محليًا (بدون Supabase)
+SMOKE_ALLOW_DEGRADED=1 scripts/smoke-test.sh http://localhost:3000  # فحص محلي بدون مفاتيح
+scripts/smoke-test.sh https://your-domain.com    # فحص الإطلاق مع Supabase مُهيأ
 ```
 
 ### 5. منح أول مدير
@@ -174,7 +185,7 @@ on conflict do nothing;
 - [x] نظام تصميم: ألوان، وضع داكن، خطوط، مكونات وصولية.
 - [x] وثائق المعمارية وقاعدة البيانات والأمان والمساهمة + `AGENTS.md`.
 - [x] CI عبر GitHub Actions.
-- [x] PWA manifest وأيقونات SVG (service worker لاحقًا في مرحلة الإطلاق).
+- [x] PWA manifest وأيقونات SVG (service worker لاحقًا).
 
 ### المرحلة الأولى — Core Foundation
 
@@ -214,11 +225,25 @@ on conflict do nothing;
 - [x] أدوات الإشراف في `/{locale}/admin`: قائمة البلاغات المفتوحة مع معاينة المحتوى وزر التجاهل/الحل/إزالة المحتوى وتسجيل الإجراءات في `moderation_actions` و`audit_logs`.
 - [x] bucket خاص `posts` بسياسات وروابط موقعة، وتحديث تصدير البيانات وحذف الحساب ليشملا بيانات المجتمع وتنظيف صور المنشورات.
 
+### المرحلة الرابعة — Launch Preparation
+
+- [x] Content-Security-Policy بآلية nonce و`strict-dynamic` في `proxy.ts` (بدون `unsafe-eval` في الإنتاج)، مع ترويسات أمان إضافية وHSTS للإنتاج في `next.config.ts`.
+- [x] تشديد تحقق إعادة التوجيه الداخلي (`isSafeInternalPath`) في callback المصادقة وتسجيل الدخول وإعادة توجيه المسارات المحمية.
+- [x] حد المعدل على الخادم لعمليات المصادقة (بحسب IP) وعمليات المجتمع والإعدادات والأعمال والإشراف (بحسب المستخدم).
+- [x] سياسات منشورة بالعربية والإنجليزية: الخصوصية `/{locale}/privacy`، شروط الاستخدام `/{locale}/terms`، حقوق النشر `/{locale}/copyright`، الأمان والإبلاغ `/{locale}/safety`، مع روابط في التذييل ونموذج التسجيل ونافذة الإبلاغ.
+- [x] اختبارات RLS وصلاحيات قابلة للتنفيذ (`scripts/test-rls.sh` + `supabase/tests/`) تعمل محليًا وفي CI.
+- [x] مراقبة: نقطة `/api/health` وسجل أحداث JSON منظّم مع تنقية الحقول الحساسة (`lib/logger.ts`).
+- [x] `robots.txt` و`sitemap.xml` ثنائيا اللغة مع استبعاد المسارات الخاصة.
+- [x] تحسين الأداء: `decoding="async"` للصور وتحميل كسول للصور المصغرة والمعاينات مع إبقاء صورة العمل الرئيسية فورية.
+- [x] أدلة وسكربتات تشغيل: [`docs/OPERATIONS.md`](docs/OPERATIONS.md) (النسخ الاحتياطي/الاستعادة، المراقبة، الاستجابة للحوادث)، [`docs/LAUNCH_CHECKLIST.md`](docs/LAUNCH_CHECKLIST.md)، و`scripts/{backup,restore,smoke-test}.sh`.
+- [ ] البنود اليدوية قبل الإطلاق العام: تطبيق الترحيلات على Supabase الحقيقي، اختبار التسجيل العام والرفع والإشراف، النسخ الاحتياطي والاستعادة الفعليين، اختبار الهواتف، المراجعة القانونية — تتبّعها في [`docs/LAUNCH_CHECKLIST.md`](docs/LAUNCH_CHECKLIST.md).
+
 ### الخطوة التالية
 
-- **المرحلة الرابعة:** Launch Preparation — اختبار أمني، حد المعدل، CSP، اختبارات شاملة، وسياسات النشر.
+- **قبل الإطلاق العام:** إكمال البوابات اليدوية في [`docs/LAUNCH_CHECKLIST.md`](docs/LAUNCH_CHECKLIST.md) على بيئتي staging والإنتاج (القواعد والصلاحيات، النسخ الاحتياطي والاستعادة، اختبار الهواتف، المراجعة القانونية).
+- **بعد الإطلاق:** المرحلة الخامسة (Community Growth) عند الطلب؛ وحدات التحديات والتعلم والسوق تبقى معاينات فقط حتى تلك المرحلة.
 
-انظر [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) و [docs/DATABASE.md](docs/DATABASE.md) للتفاصيل.
+انظر [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) و [docs/DATABASE.md](docs/DATABASE.md) و [docs/OPERATIONS.md](docs/OPERATIONS.md) للتفاصيل.
 
 ---
 
@@ -228,6 +253,9 @@ on conflict do nothing;
 - [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) — المعمارية الفعلية للكود.
 - [`docs/DATABASE.md`](docs/DATABASE.md) — الجداول والسياسات والدوال وطريقة الترحيل.
 - [`docs/SECURITY.md`](docs/SECURITY.md) — نموذج التهديد وقائمة الأمان.
+- [`docs/OPERATIONS.md`](docs/OPERATIONS.md) — التشغيل والمراقبة والنسخ الاحتياطي والاستعادة والاستجابة للحوادث.
+- [`docs/LAUNCH_CHECKLIST.md`](docs/LAUNCH_CHECKLIST.md) — قائمة الإطلاق والبوابات اليدوية المتبقية.
+- [`supabase/tests/README.md`](supabase/tests/README.md) — اختبارات RLS القابلة للتنفيذ.
 - [`docs/CONTRIBUTING.md`](docs/CONTRIBUTING.md) — دليل المساهمة والتقاليد البرمجية.
 - [`AGENTS.md`](AGENTS.md) — تعليمات وكلاء البرمجة.
 

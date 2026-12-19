@@ -9,6 +9,7 @@ import {
 } from "@midad/shared";
 import { getActionContext } from "@/lib/action-utils";
 import { getErrorMessage } from "@/lib/errors";
+import { enforceIpRateLimit } from "@/lib/rate-limit";
 import { getSiteUrl } from "@/lib/supabase/config";
 import { createClient } from "@/lib/supabase/server";
 import {
@@ -35,6 +36,10 @@ export async function loginAction(
   );
   if (!parsed.success) {
     return { status: "error", message: parsed.message };
+  }
+
+  if (!(await enforceIpRateLimit("auth:login", 15, 60_000))) {
+    return { status: "error", message: dict.errors.rate_limited };
   }
 
   const supabase = await createClient();
@@ -77,6 +82,10 @@ export async function registerAction(
   );
   if (!parsed.success) {
     return { status: "error", message: parsed.message };
+  }
+
+  if (!(await enforceIpRateLimit("auth:register", 5, 10 * 60_000))) {
+    return { status: "error", message: dict.errors.rate_limited };
   }
 
   const supabase = await createClient();
@@ -152,6 +161,10 @@ export async function forgotPasswordAction(
     return { status: "error", message: parsed.message };
   }
 
+  if (!(await enforceIpRateLimit("auth:forgot", 5, 15 * 60_000))) {
+    return { status: "error", message: dict.errors.rate_limited };
+  }
+
   const supabase = await createClient();
   if (!supabase) {
     return { status: "error", message: dict.errors.supabase_not_configured };
@@ -191,6 +204,10 @@ export async function resetPasswordAction(
   );
   if (!parsed.success) {
     return { status: "error", message: parsed.message };
+  }
+
+  if (!(await enforceIpRateLimit("auth:reset", 10, 15 * 60_000))) {
+    return { status: "error", message: dict.errors.rate_limited };
   }
 
   const supabase = await createClient();

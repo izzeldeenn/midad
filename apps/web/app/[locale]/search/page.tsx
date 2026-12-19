@@ -216,6 +216,7 @@ export default async function SearchPage({
                       <div className="flex aspect-[4/3] items-center justify-center bg-[var(--muted)]">
                         {coverUrl ? (
                           <img
+                            decoding="async"
                             src={coverUrl}
                             alt={artwork.title}
                             loading="lazy"

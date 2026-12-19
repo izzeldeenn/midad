@@ -38,6 +38,7 @@ export function ArtworkViewer({
     <div className="space-y-3">
       <div className="relative overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--muted)]">
         <img
+          decoding="async"
           src={current.url}
           alt={`${labels.imageLabel}: ${title}`}
           className="mx-auto max-h-[70vh] w-full object-contain"
@@ -91,6 +92,8 @@ export function ArtworkViewer({
               )}
             >
               <img
+                decoding="async"
+                loading="lazy"
                 src={image.url}
                 alt=""
                 className="size-full object-cover"

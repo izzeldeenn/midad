@@ -282,6 +282,7 @@ export default async function PublicProfilePage({
         <div className="hero-wash relative h-36 sm:h-48">
           {profile.cover_url ? (
             <img
+              decoding="async"
               src={profile.cover_url}
               alt=""
               className="size-full object-cover"

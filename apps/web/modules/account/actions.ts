@@ -2,6 +2,7 @@
 
 import { redirect } from "next/navigation";
 import { getActionContext } from "@/lib/action-utils";
+import { enforceUserRateLimit } from "@/lib/rate-limit";
 import { getSession } from "@/lib/session";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { removeUserStorageFolders } from "@/lib/storage";
@@ -24,6 +25,9 @@ export async function deleteAccountAction(
   }
   if (!session.user) {
     return { status: "error", message: dict.errors.not_authenticated };
+  }
+  if (!enforceUserRateLimit("account:delete", session.user.id, 3, 60 * 60_000)) {
+    return { status: "error", message: dict.errors.rate_limited };
   }
 
   const admin = createAdminClient();

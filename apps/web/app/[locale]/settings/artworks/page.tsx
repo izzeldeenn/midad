@@ -121,6 +121,8 @@ export default async function ArtworksSettingsPage({
                 <div className="relative aspect-[16/10] bg-[var(--muted)]">
                   {coverUrl ? (
                     <img
+                      decoding="async"
+                      loading="lazy"
                       src={coverUrl}
                       alt={item.title}
                       className="size-full object-cover"

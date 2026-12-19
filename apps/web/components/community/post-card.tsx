@@ -113,6 +113,7 @@ export function PostCard({
               >
                 {item.url ? (
                   <img
+                    decoding="async"
                     src={item.url}
                     alt={`${t.imageLabel} ${index + 1}`}
                     loading="lazy"
@@ -136,6 +137,7 @@ export function PostCard({
             <span className="relative flex size-14 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-[var(--muted)]">
               {post.artwork.coverUrl ? (
                 <img
+                  decoding="async"
                   src={post.artwork.coverUrl}
                   alt=""
                   loading="lazy"
