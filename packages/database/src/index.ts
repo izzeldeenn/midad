@@ -2,6 +2,9 @@ import type {
   ExternalLink,
   MembershipType,
   PrivacyLevel,
+  ReportReason,
+  ReportStatus,
+  ReportTargetType,
   UserRole,
 } from "@midad/shared";
 
@@ -154,6 +157,78 @@ export interface TagRow {
 export interface ArtworkTagRow {
   artwork_id: string;
   tag_id: string;
+  created_at: string;
+}
+
+export interface PostRow {
+  id: string;
+  user_id: string;
+  artwork_id: string | null;
+  category_id: string | null;
+  body: string;
+  visibility: PrivacyLevel;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface PostMediaRow {
+  id: string;
+  post_id: string;
+  storage_path: string;
+  position: number;
+  created_at: string;
+}
+
+export interface CommentRow {
+  id: string;
+  post_id: string;
+  user_id: string;
+  body: string;
+  created_at: string;
+}
+
+export interface ReactionRow {
+  id: string;
+  post_id: string;
+  user_id: string;
+  kind: "like";
+  created_at: string;
+}
+
+export interface BookmarkRow {
+  user_id: string;
+  post_id: string;
+  created_at: string;
+}
+
+export interface FollowRow {
+  follower_id: string;
+  following_id: string;
+  created_at: string;
+}
+
+export interface ReportRow {
+  id: string;
+  reporter_id: string | null;
+  target_type: ReportTargetType;
+  target_id: string;
+  reason: ReportReason;
+  details: string | null;
+  status: ReportStatus;
+  reviewed_by: string | null;
+  reviewed_at: string | null;
+  resolution_note: string | null;
+  created_at: string;
+}
+
+export interface ModerationActionRow {
+  id: string;
+  moderator_id: string | null;
+  report_id: string | null;
+  target_type: ReportTargetType;
+  target_id: string;
+  action: string;
+  note: string | null;
   created_at: string;
 }
 

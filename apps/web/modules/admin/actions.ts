@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { REPORT_MODERATION_ACTIONS, uuidSchema } from "@midad/shared";
 import { getActionContext } from "@/lib/action-utils";
 import { getErrorMessage } from "@/lib/errors";
 import { getSession } from "@/lib/session";
@@ -50,5 +51,58 @@ export async function reviewVerificationAction(
       decision === "approved"
         ? dict.admin.reviewedApproved
         : dict.admin.reviewedRejected,
+  };
+}
+
+export async function reviewReportAction(
+  _prevState: FormState,
+  formData: FormData,
+): Promise<FormState> {
+  const { locale, dict } = await getActionContext(formData);
+  const session = await getSession();
+
+  if (!session.configured || !session.supabase) {
+    return { status: "error", message: dict.errors.supabase_not_configured };
+  }
+  if (!session.user) {
+    return { status: "error", message: dict.errors.not_authenticated };
+  }
+
+  const parsedId = uuidSchema.safeParse(formString(formData, "reportId"));
+  if (!parsedId.success) {
+    return { status: "error", message: dict.errors.report_not_found };
+  }
+
+  const action = formString(formData, "action");
+  if (
+    !(REPORT_MODERATION_ACTIONS as readonly string[]).includes(action)
+  ) {
+    return { status: "error", message: dict.errors.invalid_input };
+  }
+
+  const note = formString(formData, "note").trim();
+
+  const { error } = await session.supabase.rpc("review_report", {
+    p_report_id: parsedId.data,
+    p_action: action,
+    p_note: note.length > 0 ? note : null,
+  });
+
+  if (error) {
+    return { status: "error", message: getErrorMessage(dict, error) };
+  }
+
+  revalidatePath(`/${locale}/admin`);
+  revalidatePath(`/${locale}/feed`);
+  revalidatePath(`/${locale}/search`);
+
+  return {
+    status: "success",
+    message:
+      action === "dismiss"
+        ? dict.admin.reportDismissed
+        : action === "resolve"
+          ? dict.admin.reportResolved
+          : dict.admin.reportContentRemoved,
   };
 }

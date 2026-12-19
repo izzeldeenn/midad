@@ -24,6 +24,11 @@ export async function GET() {
     rolesRes,
     verificationRes,
     artworksRes,
+    postsRes,
+    commentsRes,
+    reactionsRes,
+    bookmarksRes,
+    followsRes,
   ] = await Promise.all([
       supabase.from("profiles").select("*").eq("id", user.id).maybeSingle(),
       supabase
@@ -49,6 +54,33 @@ export async function GET() {
         )
         .eq("user_id", user.id)
         .order("created_at", { ascending: false }),
+      supabase
+        .from("posts")
+        .select(
+          "id, artwork_id, category_id, body, visibility, created_at, updated_at, post_media(storage_path, position)",
+        )
+        .eq("user_id", user.id)
+        .order("created_at", { ascending: false }),
+      supabase
+        .from("comments")
+        .select("id, post_id, body, created_at")
+        .eq("user_id", user.id)
+        .order("created_at", { ascending: false }),
+      supabase
+        .from("reactions")
+        .select("post_id, kind, created_at")
+        .eq("user_id", user.id)
+        .order("created_at", { ascending: false }),
+      supabase
+        .from("bookmarks")
+        .select("post_id, created_at")
+        .eq("user_id", user.id)
+        .order("created_at", { ascending: false }),
+      supabase
+        .from("follows")
+        .select("following_id, created_at")
+        .eq("follower_id", user.id)
+        .order("created_at", { ascending: false }),
     ]);
 
   const payload = {
@@ -63,6 +95,11 @@ export async function GET() {
     roles: rolesRes.data ?? [],
     verification_requests: verificationRes.data ?? [],
     artworks: artworksRes.data ?? [],
+    posts: postsRes.data ?? [],
+    comments: commentsRes.data ?? [],
+    reactions: reactionsRes.data ?? [],
+    bookmarks: bookmarksRes.data ?? [],
+    following: followsRes.data ?? [],
   };
 
   return new NextResponse(JSON.stringify(payload, null, 2), {

@@ -13,4 +13,12 @@ export type {
   ArtworkMediaRow,
   TagRow,
   ArtworkTagRow,
+  PostRow,
+  PostMediaRow,
+  CommentRow,
+  ReactionRow,
+  BookmarkRow,
+  FollowRow,
+  ReportRow,
+  ModerationActionRow,
 } from "@midad/database";

@@ -27,7 +27,7 @@ apps/web/modules/*/actions.ts  (Server Actions)
 Supabase
    ├── Auth (email/password, confirm, recovery)
    ├── PostgreSQL + RLS + SECURITY DEFINER RPCs
-   └── Storage (avatars public bucket, artworks private bucket, per-user folder policies)
+   └── Storage (avatars public bucket, artworks & posts private buckets, per-user folder policies)
 ```
 
 ## 2. Monorepo layout
@@ -72,11 +72,16 @@ apps/web/app/
     │   └── account/page.tsx
     ├── u/[username]/page.tsx       # Public profile + filterable portfolio gallery
     ├── artworks/[id]/page.tsx      # Artwork detail (privacy-aware, shareable)
-    ├── admin/page.tsx              # Protected: moderators & admins
-    ├── feed/page.tsx               # Phase 3 preview
-    ├── challenges/page.tsx         # Phase 5 preview
-    ├── learning/page.tsx           # Phase 6 preview
-    └── marketplace/page.tsx        # Phase 6 preview
+    ├── admin/page.tsx              # Protected: moderation queue (reports + verification) & admin
+    ├── feed/page.tsx               # Community feed: tabs, category filter, search, composer CTA, pagination
+    ├── feed/new/page.tsx           # Protected: create post (text, images, category, artwork link, privacy)
+    ├── feed/[id]/page.tsx          # Post detail with comments & interactions
+    ├── feed/[id]/edit/page.tsx     # Protected: edit/delete own post
+    ├── bookmarks/page.tsx          # Protected: saved posts
+    ├── search/page.tsx             # Unified search: posts, artworks, members
+    ├── challenges/page.tsx         # Phase 4+ preview
+    ├── learning/page.tsx           # Phase 4+ preview
+    └── marketplace/page.tsx        # Phase 4+ preview
 ```
 
 ### Module boundaries
@@ -88,9 +93,11 @@ apps/web/app/
 | Settings | `modules/settings/actions.ts` | profile update, avatar/cover upload, memberships, verification request |
 | Artworks | `modules/artworks/actions.ts` | artwork create/update/delete, multi-image processing & upload, media cleanup, tags |
 | Account | `modules/account/actions.ts` | permanent account deletion via service role + storage cleanup |
-| Administration | `modules/admin/actions.ts` | verification review RPC |
+| Community | `modules/community/actions.ts` | posts CRUD, post image processing/upload, comments, reaction/bookmark/follow toggles, reports |
+| Administration | `modules/admin/actions.ts` | verification review RPC, report moderation RPC |
+| Account | `modules/account/actions.ts` | permanent account deletion via service role + storage cleanup (avatars, artworks, posts) |
 
-Artwork UI lives in `components/artworks` (`ArtworkForm`, `PortfolioGallery`, `ArtworkViewer`, `DeleteArtworkButton`); image validation, re-encoding and signed URL helpers live in `lib/storage.ts`. Future modules (`community`, `challenges`, `learning`, `marketplace`, etc.) follow the same pattern: UI in `components/<module>`, server actions in `modules/<module>`, data types in `packages/database`, schema in sequential migrations.
+Artwork UI lives in `components/artworks` (`ArtworkForm`, `PortfolioGallery`, `ArtworkViewer`, `DeleteArtworkButton`); image validation, re-encoding and signed URL helpers live in `lib/storage.ts`. Community UI lives in `components/community` (`PostCard`, `PostActions`, `PostForm`, `CommentSection`, `FollowButton`, `ReportForm`, `PaginationNav`, `DeletePostButton`) with server-side read helpers and hydration in `lib/community.ts`. Future modules (`challenges`, `learning`, `marketplace`, etc.) follow the same pattern: UI in `components/<module>`, server actions in `modules/<module>`, data types in `packages/database`, schema in sequential migrations.
 
 ## 4. Internationalisation
 
@@ -109,7 +116,7 @@ Artwork UI lives in `components/artworks` (`ArtworkForm`, `PortfolioGallery`, `A
 3. **Login** — `signInWithPassword` sets auth cookies through `@supabase/ssr`; server action redirects to a safe `next` path or locale home.
 4. **Session refresh** — `apps/web/proxy.ts` calls `updateSession` on non-API requests, refreshing tokens with `auth.getUser()` and copying updated cookies to any redirect response.
 5. **Provider** — when Supabase env vars are missing or malformed, `getSupabaseEnv().configured` is `false`; proxy skips auth and pages render setup notices instead of crashing. Builds work without credentials.
-6. **Guards** — proxy guards `/onboarding`, `/settings`, `/admin` and redirects unauthenticated users to `/{locale}/login?next=...`. Pages also re-check the session server-side. Admin additionally checks role assignments; permissions are enforced again in PostgreSQL RLS/RPCs.
+6. **Guards** — proxy guards `/onboarding`, `/settings`, `/admin`, `/bookmarks` and redirects unauthenticated users to `/{locale}/login?next=...`. Pages also re-check the session server-side. Admin additionally checks role assignments; permissions are enforced again in PostgreSQL RLS/RPCs.
 
 ### Supabase clients
 
@@ -131,6 +138,9 @@ Artwork UI lives in `components/artworks` (`ArtworkForm`, `PortfolioGallery`, `A
 - Profile privacy levels: `public` works appear in the public portfolio and can be shared; `unlisted` works are hidden from the portfolio but readable via a direct link; `private` works are visible only to the owner. Public/unlisted media on public profiles is served through short-lived signed URLs from the private `artworks` bucket; direct RLS table queries never expose private/unlisted works to other users.
 - Artwork search/category filtering happens client-side over the viewer-visible subset (RLS-filtered); a dedicated search index can replace it when the catalogue grows.
 - Image uploads are validated by declared MIME, file signature and size, then auto-oriented, resized and re-encoded to WebP with Sharp (stripping EXIF/XMP/IPTC) before storage.
+- Community content: feed/detail/search reads go through SECURITY DEFINER RPCs (`get_feed_posts`, `get_post_detail`, `get_post_comments`, `search_public_profiles`, `search_artworks`). Private posts are visible only to their owner; unlisted posts are hidden from feeds and reachable via direct link (or bookmarks) only when the author profile is public. Post images are served from the private `posts` bucket via short-lived signed URLs.
+- Interactions (reactions, bookmarks, follows) go through `toggle_post_reaction`, `toggle_post_bookmark` and `toggle_follow` RPCs; client components update their local state optimistically/after the server response without a full page reload. Feeds and bookmarks use bounded server-side pagination (`POST_FEED_PAGE_SIZE = 8`, RPC caps at 30 rows per call).
+- Reporting writes to `reports` (one open report per reporter/target); moderators review them in `/admin` through `get_moderation_reports` and `review_report`, which records `moderation_actions` and `audit_logs`.
 
 ## 7. Design system
 
@@ -149,8 +159,8 @@ Artwork UI lives in `components/artworks` (`ArtworkForm`, `PortfolioGallery`, `A
 
 ## 9. Known limitations / next steps
 
-- Feed, challenges, learning and marketplace are not implemented yet (roadmap phases 3–6); they render coming-soon previews.
-- Uploaded artwork images are re-encoded as WebP and capped at 2560px (no separate thumbnail variants yet; browsers size the originals).
+- Challenges, learning and marketplace are not implemented yet (later roadmap phases); they render coming-soon previews. The community feed, search, bookmarks and moderation tools are implemented in Phase 3.
+- Uploaded artwork and post images are re-encoded as WebP (artworks capped at 2560px, posts at 2048px; no separate thumbnail variants yet; browsers size the originals).
 - Verification uploads (`proof_url`) are schema-ready but no file upload UI yet; method is manual/student card with reviewer confirmation.
 - Email change flow, rate limiting, CSP, and service worker offline support are planned for the launch-preparation phase.
 - Admin university/faculty/department CRUD UI is not built; seed data can be edited via SQL until an admin module is added.

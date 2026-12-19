@@ -11,6 +11,12 @@ import {
   MAX_EXTERNAL_LINKS,
   MAX_LINK_LABEL_LENGTH,
   MAX_LINK_URL_LENGTH,
+  MAX_POST_BODY_LENGTH,
+  MAX_POST_IMAGES,
+  MAX_COMMENT_LENGTH,
+  MAX_REPORT_DETAILS_LENGTH,
+  REPORT_TARGET_TYPES,
+  REPORT_REASONS,
 } from "./constants";
 
 const UUID_PATTERN =
@@ -204,6 +210,68 @@ export const artworkFilesCountSchema = z
   .number()
   .int()
   .max(MAX_ARTWORK_IMAGES, { message: "artwork_images_max" });
+
+export const postSchema = z.object({
+  body: z
+    .string()
+    .trim()
+    .max(MAX_POST_BODY_LENGTH, { message: "post_body_long" })
+    .optional()
+    .default(""),
+  categoryId: z
+    .string()
+    .trim()
+    .regex(UUID_PATTERN, { message: "post_category_invalid" })
+    .nullable()
+    .optional()
+    .default(null),
+  visibility: z.enum(PRIVACY_LEVELS),
+  artworkId: z
+    .string()
+    .trim()
+    .regex(UUID_PATTERN, { message: "artwork_not_found" })
+    .nullable()
+    .optional()
+    .default(null),
+});
+
+export const postIdSchema = z
+  .string()
+  .trim()
+  .regex(UUID_PATTERN, { message: "post_not_found" });
+
+export const postFilesCountSchema = z
+  .number()
+  .int()
+  .max(MAX_POST_IMAGES, { message: "post_images_max" });
+
+export const commentSchema = z.object({
+  postId: postIdSchema,
+  body: z
+    .string()
+    .trim()
+    .min(1, { message: "comment_required" })
+    .max(MAX_COMMENT_LENGTH, { message: "comment_too_long" }),
+});
+
+export const commentIdSchema = z
+  .string()
+  .trim()
+  .regex(UUID_PATTERN, { message: "comment_not_found" });
+
+export const reportSchema = z.object({
+  targetType: z.enum(REPORT_TARGET_TYPES, {
+    message: "report_invalid_target",
+  }),
+  targetId: uuidSchema,
+  reason: z.enum(REPORT_REASONS, { message: "report_invalid_reason" }),
+  details: z
+    .string()
+    .trim()
+    .max(MAX_REPORT_DETAILS_LENGTH, { message: "report_details_long" })
+    .optional()
+    .transform((value) => value || null),
+});
 
 export const forgotPasswordSchema = z.object({
   email: emailSchema,

@@ -11,7 +11,9 @@ Migrations must run in order:
 3. `0003_storage.sql` — `avatars` bucket and storage policies.
 4. `0004_artworks_schema.sql` — profile skills/links, artwork categories, artworks, media, tags, privacy enum, RLS and public read RPCs.
 5. `0005_artwork_storage.sql` — private `artworks` bucket and storage policies.
-6. `seed.sql` — initial university/faculty/department data (artwork categories are seeded inside migration `0004`).
+6. `0006_community_schema.sql` — posts, post media, comments, reactions, bookmarks, follows, reports, moderation actions, community RPCs, RLS and grants.
+7. `0007_community_storage.sql` — private `posts` bucket and storage policies.
+8. `seed.sql` — initial university/faculty/department data (artwork categories are seeded inside migration `0004`).
 
 Use the Supabase SQL Editor or CLI (`supabase db push` / `supabase db reset`). Keep migrations idempotent where practical (`if not exists`, `create or replace`, `drop policy if exists`) and add new files for later changes.
 
@@ -21,7 +23,7 @@ Use the Supabase SQL Editor or CLI (`supabase db push` / `supabase db reset`). K
 - `verification_status`: `pending`, `approved`, `rejected`.
 - `privacy_level`: `public`, `unlisted`, `private`.
 
-## Tables (Phase 1 & 2)
+## Tables (Phase 1–3)
 
 ### Academic structure
 
@@ -52,6 +54,19 @@ Use the Supabase SQL Editor or CLI (`supabase db push` / `supabase db reset`). K
 | `tags` | `id`, `name` unique | Normalized lowercase; 1–30 chars. |
 | `artwork_tags` | `artwork_id → artworks`, `tag_id → tags`, PK `(artwork_id, tag_id)` | Cascade on both sides. |
 
+### Community
+
+| Table | Key columns | Notes |
+| --- | --- | --- |
+| `posts` | `id`, `user_id → profiles` (cascade), `artwork_id → artworks` (set null), `category_id → artwork_categories` (set null), `body`, `visibility privacy_level`, timestamps | Owner-only writes. Body ≤ 2000 chars (app requires text or ≥ 1 image). Trigger validates that a linked `artwork_id` belongs to the post author. Updated-at trigger. |
+| `post_media` | `id`, `post_id → posts` (cascade), `storage_path` unique, `position` | Up to 4 images enforced in the action; ordered by `position`. |
+| `comments` | `id`, `post_id → posts` (cascade), `user_id → profiles` (cascade), `body`, `created_at` | Body trimmed 1–1000 chars. Immutable (no update policy); author can delete own comment. |
+| `reactions` | `id`, `post_id → posts` (cascade), `user_id → profiles` (cascade), `kind` (`like`), `created_at` | Unique `(post_id, user_id, kind)`. |
+| `bookmarks` | `user_id → profiles` (cascade), `post_id → posts` (cascade), `created_at` | PK `(user_id, post_id)`. |
+| `follows` | `follower_id → profiles` (cascade), `following_id → profiles` (cascade), `created_at` | PK `(follower_id, following_id)`, check prevents self-follow. |
+| `reports` | `id`, `reporter_id → profiles` (set null), `target_type` (`post`/`comment`/`artwork`/`profile`), `target_id`, `reason` (`spam`/`harassment`/`copyright`/`inappropriate`/`other`), `details`, `status` (`open`/`reviewed`/`resolved`/`dismissed`), `reviewed_by`, `reviewed_at`, `resolution_note`, `created_at` | Partial unique index allows one `open` report per reporter/target. Details and note ≤ 500 chars. |
+| `moderation_actions` | `id`, `moderator_id`, `report_id → reports` (set null), `target_type`, `target_id`, `action`, `note`, `created_at` | Append-only moderation log; only moderators can read/insert. |
+
 ### Relationships
 
 ```text
@@ -61,9 +76,13 @@ profiles   * ── * roles (via user_roles, optional university scope)
 profiles   1 ── * verification_requests
 universities 1 ── * faculties 1 ── * departments
 profiles  * ── 1 universities / faculties / departments (optional)
+profiles   1 ── * artworks ── * artwork_media / tags (via artwork_tags)
+profiles   1 ── * posts ── * post_media / comments / reactions / bookmarks
+profiles   * ── * profiles (via follows follower_id/following_id)
+profiles   * ── * reports (reporter_id / reviewed_by)
 ```
 
-Artwork/community/challenge/learning/marketplace tables are intentionally **not created yet**; they will be added as sequential migrations with their modules (Phase 2+).
+Challenge, learning and marketplace tables are intentionally **not created yet**; they will be added as sequential migrations with their modules in later phases.
 
 ## Functions & triggers
 
@@ -85,6 +104,20 @@ Artwork/community/challenge/learning/marketplace tables are intentionally **not 
 | `get_artwork_detail(uuid)` | Artwork detail read RPC returning category, author, ordered media paths and tag names; allows owner always, or public/unlisted works on public profiles. Used for direct share links and private previews. |
 | `set_my_memberships(membership_type[])` | Safely replaces unverified memberships, preserves verified ones, sets primary (prefers `student`). |
 | `review_verification_request(uuid, verification_status, text)` | Atomic moderator review: scope check, status update, grants `verified_student` role + verified student membership + official academic profile on approval, writes `audit_logs`. |
+| `validate_post_artwork_owner()` | Trigger ensuring a post's linked `artwork_id` belongs to `posts.user_id`. |
+| `can_view_post(uuid)` | True when the viewer is the post owner or the post is public/unlisted on a public profile; used by comments/post_media RLS and interaction RPCs. |
+| `can_access_post_media(text, text)` | Storage-policy helper mapping `{owner_id}/{post_id}/...` paths: owner always, or public/unlisted posts on public profiles. |
+| `get_feed_posts(integer, integer, text, text, boolean, boolean)` | Bounded feed/search RPC (limit clamped 1–30) with category filter, `following_only`, `bookmarked_only`, media JSON, counts, viewer reaction/bookmark/follow flags and linked artwork preview. |
+| `get_post_detail(uuid)` | Single-post detail RPC respecting post visibility and profile privacy; used for direct links and private previews. |
+| `get_post_comments(uuid)` | Returns comments with author summary for a viewable post (≤ 200 rows). |
+| `search_public_profiles(text, integer, integer)` | Searches public profiles by username/display name/bio (limit clamped 1–30). |
+| `search_artworks(text, integer, integer)` | Searches viewer-visible artworks by title/description/materials/tags (limit clamped 1–30). |
+| `get_profile_follow_info(uuid)` | Returns follower/following counts and viewer-following flag for a public profile or the viewer's own. |
+| `toggle_post_reaction(uuid)` | Authenticated toggle of a `like` on a viewable post; returns `(reacted, reaction_count)`. |
+| `toggle_post_bookmark(uuid)` | Authenticated toggle of a saved post on a viewable post; returns `bookmarked`. |
+| `toggle_follow(uuid)` | Authenticated toggle of following a public profile (no self-follow); returns `(following, follower_count)`. |
+| `get_moderation_reports(text, integer)` | Moderator-only list of reports with target preview/author and reporter (limit clamped 1–100). |
+| `review_report(uuid, text, text)` | Moderator-only report decision (`dismiss`, `resolve`, `remove_content`); removing a post/comment deletes it, an artwork is made private and a profile is made non-public; records `moderation_actions` and `audit_logs`. |
 
 All `SECURITY DEFINER` functions pin `search_path = public, pg_temp` and have `EXECUTE` revoked from `PUBLIC` then granted only to the API roles that need them.
 
@@ -105,8 +138,16 @@ All `SECURITY DEFINER` functions pin `search_path = public, pg_temp` and have `E
 | `artwork_media` | owner, or public artwork on a public profile | artwork owner | artwork owner | artwork owner |
 | `tags` | public read | any authenticated user | admin | admin |
 | `artwork_tags` | owner, or public artwork on a public profile | artwork owner | — | artwork owner |
+| `posts` | owner, or public posts on a public profile (unlisted/private via RPCs only) | own (`user_id = auth.uid()`) | own | own |
+| `post_media` | when `can_view_post(post_id)` | post owner | post owner | post owner |
+| `comments` | when `can_view_post(post_id)` | authenticated as self on viewable post | — | own |
+| `reactions` | own or moderator | self on viewable post | — | own |
+| `bookmarks` | own | self on viewable post | — | own |
+| `follows` | follower or following (self relation) | self following a public profile, not self | — | follower |
+| `reports` | reporter or moderator | reporter = self | moderator only | — |
+| `moderation_actions` | moderator | moderator as self | — | — |
 
-Storage: `avatars` bucket is public-read for signed-in/anon users; authenticated users can insert/update/delete only under `avatars/{auth.uid()}/...`. The `artworks` bucket is private; media paths follow `artworks/{auth.uid()}/{artwork_id}/{random}.webp` and are readable only when `can_access_artwork_media` allows it (owner always; public/unlisted media on public profiles). Both buckets cap files at 5 MB and restrict MIME types to JPEG/PNG/WebP/AVIF (the app also verifies file signatures and re-encodes to WebP via Sharp).
+Storage: `avatars` bucket is public-read for signed-in/anon users; authenticated users can insert/update/delete only under `avatars/{auth.uid()}/...`. The `artworks` bucket is private; media paths follow `artworks/{auth.uid()}/{artwork_id}/{random}.webp` and are readable only when `can_access_artwork_media` allows it (owner always; public/unlisted media on public profiles). The `posts` bucket is private; paths follow `posts/{auth.uid()}/{post_id}/{random}.webp` and are readable only when `can_access_post_media` allows it (owner always; public/unlisted posts on public profiles); inserts require the post id to belong to `auth.uid()`. All buckets cap files at 5 MB and restrict MIME types to JPEG/PNG/WebP/AVIF (the app also verifies file signatures and re-encodes to WebP via Sharp).
 
 ## Seed data
 
@@ -128,3 +169,10 @@ Storage: `avatars` bucket is public-read for signed-in/anon users; authenticated
 - [ ] A user cannot update/delete another user's artwork, media rows or storage objects.
 - [ ] `can_access_artwork_media` denies private works to non-owners and denies all works on private profiles to visitors.
 - [ ] Upload to the `artworks` bucket requires the path folder to match `auth.uid()` and an owned artwork id.
+- [ ] Private posts/comments are hidden from other users and anon via direct table reads and RPCs; unlisted posts are excluded from feeds but reachable via direct link/bookmark on public profiles.
+- [ ] A user cannot update/delete another user's post or comment, or link an artwork they do not own.
+- [ ] `toggle_post_reaction`, `toggle_post_bookmark`, `toggle_follow` require authentication, reject hidden/private targets, and prevent self-follow.
+- [ ] Reports are visible only to the reporter and moderators; duplicate open reports per reporter/target are rejected.
+- [ ] Only moderators can call `get_moderation_reports`/`review_report`; `remove_content` deletes the post/comment (or hides artwork/profile) and writes `moderation_actions` + `audit_logs`.
+- [ ] Post media storage objects are readable only via `can_access_post_media` and writable only under the owner's folder and owned post id.
+- [ ] Deleting an auth user cascades to their posts, comments, reactions, bookmarks and follows.

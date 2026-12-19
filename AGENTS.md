@@ -6,7 +6,7 @@ Guidelines for AI coding agents and contributors working in this repository.
 
 - **مِداد / MIDĀD** is an independent, open-source digital community for art students, graduates and artists.
 - The canonical product, UX, architecture and roadmap specification is [`docs/PRODUCT_SPEC.md`](docs/PRODUCT_SPEC.md). Read it before making product decisions.
-- Current implementation covers Phase 0 (foundation) + Phase 1 (Core Foundation) + Phase 2 (Profiles & Portfolio: artworks, media, categories, tags, privacy, storage). Do not jump ahead to Phase 3+ modules (feed, challenges, learning, marketplace) without an explicit request; prepare migrations and docs incrementally instead of creating every table at once.
+- Current implementation covers Phase 0 (foundation) + Phase 1 (Core Foundation) + Phase 2 (Profiles & Portfolio) + Phase 3 (Community: feed, posts, comments, reactions, bookmarks, follows, search, reports, moderation tools). Do not jump ahead to Phase 4+ modules (challenges, learning, marketplace) without an explicit request; prepare migrations and docs incrementally instead of creating every table at once.
 - Default locale is Arabic (`ar`, RTL). English (`en`, LTR) is a first-class supported locale.
 
 ## Stack & commands
@@ -42,6 +42,8 @@ Guidelines for AI coding agents and contributors working in this repository.
 - Secret/service role key is server-only (`lib/supabase/admin.ts` imports `server-only`). Never reference `SUPABASE_SECRET_KEY` or `SUPABASE_SERVICE_ROLE_KEY` in client code or `NEXT_PUBLIC_*`.
 - Public profile reads must go through `get_public_profile()` RPC so hidden fields (`show_university`, private profiles) cannot leak through direct table queries. `profiles` table SELECT is restricted to the owner and moderators.
 - Privileged membership changes go through RPCs (`set_my_memberships`, `review_verification_request`), not direct table updates.
+- Community reads use `get_feed_posts`, `get_post_detail`, `get_post_comments`, `search_public_profiles` and `search_artworks` so private/unlisted content and private profiles never leak through direct table queries. Post images live in the private `posts` bucket (`{user_id}/{post_id}/{uuid}.webp`) and are served via signed URLs.
+- Moderation goes through `is_moderator()` policies and the `review_report` RPC; reports are only visible to their reporter and moderators.
 - Use helper functions `is_admin()`, `is_moderator()`, `can_moderate_university()` in policies. Keep `search_path` pinned in `SECURITY DEFINER` functions and revoke `public` execute grants then grant to specific roles.
 - Write migrations as new sequential files in `supabase/migrations/`. Never edit an already-applied migration for production; for pre-release fixes edit the latest migration only when appropriate and note it.
 - Never commit `.env.local`, secrets, or real student data.

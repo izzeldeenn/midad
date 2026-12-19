@@ -4,6 +4,7 @@ import {
   BadgeCheck,
   Building2,
   Clock,
+  Flag,
   ShieldAlert,
   Users,
 } from "lucide-react";
@@ -22,9 +23,11 @@ import {
 import { getDictionary } from "@/lib/i18n/get-dictionary";
 import { getSession, isModeratorSession } from "@/lib/session";
 import { localizedName } from "@/lib/localize";
+import { fetchModerationReports } from "@/lib/community";
 import { Avatar } from "@/components/ui/avatar";
 import { SetupNotice } from "@/components/ui/setup-notice";
 import { ReviewRequestForm } from "@/components/admin/review-request-form";
+import { ReportReviewForm } from "@/components/admin/report-review-form";
 
 interface RelationNamed {
   name_ar: string;
@@ -126,6 +129,7 @@ export default async function AdminPage({
     requestsRes,
     logsRes,
     rolesRes,
+    openReports,
   ] = await Promise.all([
     supabase.from("profiles").select("id", { count: "exact", head: true }),
     supabase.from("memberships").select("id", { count: "exact", head: true }),
@@ -153,6 +157,7 @@ export default async function AdminPage({
       )
       .order("granted_at", { ascending: false })
       .limit(12),
+    fetchModerationReports(supabase, "open", 50),
   ]);
 
   const pendingRequests = (requestsRes.data ?? []) as unknown as PendingRequestRow[];
@@ -180,6 +185,11 @@ export default async function AdminPage({
       value: universitiesCountRes.count ?? 0,
       icon: Building2,
     },
+    {
+      label: t.statsReports,
+      value: openReports.length,
+      icon: Flag,
+    },
   ];
 
   return (
@@ -191,7 +201,7 @@ export default async function AdminPage({
         <p className="text-[var(--muted-foreground)]">{t.subtitle}</p>
       </div>
 
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
         {stats.map((stat) => {
           const Icon = stat.icon;
           return (
@@ -213,6 +223,96 @@ export default async function AdminPage({
           );
         })}
       </div>
+
+      <section className="space-y-4">
+        <h2 className="text-xl font-bold">{t.reportsTitle}</h2>
+        {openReports.length === 0 ? (
+          <Card>
+            <CardContent className="px-6 pt-6 text-sm text-[var(--muted-foreground)]">
+              {t.reportsEmpty}
+            </CardContent>
+          </Card>
+        ) : (
+          <div className="space-y-4">
+            {openReports.map((report) => {
+              const reasonLabel =
+                (dict.community.report.reasons as Record<string, string>)[
+                  report.reason
+                ] ?? report.reason;
+              const targetLabel =
+                (t.reportTargetTypes as Record<string, string>)[
+                  report.target_type
+                ] ?? report.target_type;
+              return (
+                <Card key={report.id}>
+                  <CardContent className="space-y-4 px-5 pt-5 sm:px-6 sm:pt-6">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <Badge variant="secondary">{targetLabel}</Badge>
+                        <Badge variant="warning">{reasonLabel}</Badge>
+                      </div>
+                      <span className="text-xs text-[var(--muted-foreground)]">
+                        {formatDate(report.created_at, locale)}
+                      </span>
+                    </div>
+
+                    <div className="space-y-1 rounded-xl bg-[var(--muted)]/50 p-4 text-sm">
+                      <p className="text-xs font-semibold text-[var(--muted-foreground)]">
+                        {t.reportTarget}
+                      </p>
+                      <p className="whitespace-pre-line break-words leading-7">
+                        {report.target_preview || t.reportNoPreview}
+                      </p>
+                      {report.target_author_username ? (
+                        <p className="text-xs text-[var(--muted-foreground)]">
+                          {t.reportByAuthor}{" "}
+                          <Link
+                            href={`/${locale}/u/${report.target_author_username}`}
+                            dir="ltr"
+                            className="hover:underline"
+                          >
+                            @{report.target_author_username}
+                          </Link>
+                        </p>
+                      ) : null}
+                    </div>
+
+                    {report.details ? (
+                      <p className="whitespace-pre-line break-words text-sm leading-7">
+                        <span className="font-semibold">
+                          {t.reportReason}:
+                        </span>{" "}
+                        {report.details}
+                      </p>
+                    ) : null}
+
+                    <p className="text-xs text-[var(--muted-foreground)]">
+                      {t.reportReporter}:{" "}
+                      {report.reporter_username ? (
+                        <Link
+                          href={`/${locale}/u/${report.reporter_username}`}
+                          dir="ltr"
+                          className="hover:underline"
+                        >
+                          @{report.reporter_username}
+                        </Link>
+                      ) : (
+                        "—"
+                      )}
+                    </p>
+
+                    <ReportReviewForm
+                      locale={locale}
+                      dict={dict}
+                      reportId={report.id}
+                    />
+                  </CardContent>
+                </Card>
+              );
+            })}
+          </div>
+        )}
+      </section>
 
       <section className="space-y-4">
         <h2 className="text-xl font-bold">{t.requestsTitle}</h2>

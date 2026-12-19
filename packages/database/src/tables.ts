@@ -13,6 +13,14 @@ export const TABLES = {
   artworkMedia: "artwork_media",
   tags: "tags",
   artworkTags: "artwork_tags",
+  posts: "posts",
+  postMedia: "post_media",
+  comments: "comments",
+  reactions: "reactions",
+  bookmarks: "bookmarks",
+  follows: "follows",
+  reports: "reports",
+  moderationActions: "moderation_actions",
 } as const;
 
 export type TableName = (typeof TABLES)[keyof typeof TABLES];

@@ -4,7 +4,7 @@
 An independent, open-source digital community for art students, graduates and artists.
 
 - **الوثيقة المرجعية الكاملة:** [`docs/PRODUCT_SPEC.md`](docs/PRODUCT_SPEC.md) (التأسيس + PRD + التصميم التقني + خطة التنفيذ)
-- **الحالة الحالية:** المرحلة صفر (التأسيس) + المرحلة الأولى (Core Foundation) + المرحلة الثانية (Profiles & Portfolio) — انظر [الخريطة](#الخريطة-الحالية)
+- **الحالة الحالية:** المرحلة صفر (التأسيس) + المرحلة الأولى (Core Foundation) + المرحلة الثانية (Profiles & Portfolio) + المرحلة الثالثة (Community) — انظر [ما تم تنفيذه](#ما-تم-تنفيذه-حتى-الآن)
 
 ---
 
@@ -14,7 +14,7 @@ An independent, open-source digital community for art students, graduates and ar
 
 - بناء **ملف شخصي ومعرض أعمال دائم** قابل للمشاركة.
 - اختيار **العضوية** (طالب، خريج، فنان، معلّم، مؤسسة) وربط الجامعة والكلية والقسم، مع مسار **توثيق للطلاب**.
-- المشاركة في **مجتمع** منشورات ونقد فني وتحديات (المراحل التالية).
+- المشاركة في **مجتمع** منشورات وتعليقات وتفاعلات ومتابعة وبحث (منفّذ في المرحلة الثالثة) إضافة إلى نقد فني وتحديات لاحقًا.
 - التعلم والتعاون والوصول إلى الفرص (مراحل لاحقة).
 
 ### المبادئ الأساسية
@@ -35,7 +35,7 @@ An independent, open-source digital community for art students, graduates and ar
 | المكونات | حزمة `@midad/ui` مشتركة + أنماط design tokens في `globals.css` |
 | الخلفية | Next.js Server Actions · Route Handlers |
 | البيانات والمصادقة | Supabase · PostgreSQL · Supabase Auth · Row Level Security |
-| التخزين | Supabase Storage (bucket `avatars` عام و`artworks` خاص بسياسات لكل مستخدم وروابط موقعة) + Sharp لإعادة ترميز الصور |
+| التخزين | Supabase Storage (bucket `avatars` عام، و`artworks` و`posts` خاصان بسياسات لكل مستخدم وروابط موقعة) + Sharp لإعادة ترميز الصور |
 | الترجمة | العربية (RTL) والإنجليزية (LTR) عبر ملفات `messages/ar.json` و `messages/en.json` |
 | الجودة | ESLint · TypeScript strict · GitHub Actions CI |
 
@@ -91,10 +91,12 @@ npm install
 3. `supabase/migrations/0003_storage.sql`
 4. `supabase/migrations/0004_artworks_schema.sql`
 5. `supabase/migrations/0005_artwork_storage.sql`
-6. `supabase/seed.sql`
+6. `supabase/migrations/0006_community_schema.sql`
+7. `supabase/migrations/0007_community_storage.sql`
+8. `supabase/seed.sql`
 
 أو نفّذ الملف المجمّع `supabase/apply_all.sql` مرة واحدة في SQL Editor على مشروع جديد.
-إذا كنت طبّقت المرحلة الأولى سابقًا، نفّذ فقط `supabase/apply_phase2.sql` (يضم الترحيلين 0004 و0005).
+إذا كنت طبّقت المرحلة الأولى سابقًا، نفّذ `supabase/apply_phase2.sql` (يضم الترحيلين 0004 و0005)، ثم `supabase/apply_phase3.sql` (يضم الترحيلين 0006 و0007).
 
 أو باستخدام Supabase CLI:
 
@@ -158,7 +160,7 @@ where p.username = 'your_username'
 on conflict do nothing;
 ```
 
-بعدها ستظهر صلاحية الإدارة في `/ar/admin` مع طلبات توثيق الطلاب وسجل العمليات.
+بعدها ستظهر صلاحية الإدارة في `/ar/admin` مع طلبات توثيق الطلاب والبلاغات وسجل العمليات وأدوات الإشراف.
 
 ---
 
@@ -199,9 +201,22 @@ on conflict do nothing;
 - [x] صفحة إدارة الأعمال في الإعدادات `/{locale}/settings/artworks` مع نماذج إنشاء وتعديل وحذف.
 - [x] تحديث تصدير البيانات وحذف الحساب ليشملا الأعمال الفنية وتنظيف ملفات التخزين.
 
+### المرحلة الثالثة — Community
+
+- [x] قاعدة بيانات المجتمع: المنشورات وصورها، التعليقات، الإعجابات، المحفوظات، المتابعات، البلاغات، إجراءات الإشراف، مع RLS كامل ودوال `SECURITY DEFINER` وRPCs للقراءة والتفاعل.
+- [x] الصفحة المجتمعية `/{locale}/feed`: أحدث المنشورات، تبويب «أتابعهم»، تصفية حسب التصنيف، بحث، ترقيم صفحات مضبوط (8 منشورات لكل صفحة).
+- [x] إنشاء المنشورات وتعديلها وحذفها: نص اختياري مع حتى 4 صور (معالجة Sharp وإعادة ترميز WebP)، تصنيف، ربط بعمل فني من أعمال صاحب المنشور، وخصوصية عام/غير مدرج/خاص.
+- [x] صفحة المنشور `/{locale}/feed/{id}` مع التعليقات والإعجاب والحفظ والمشاركة والإبلاغ، ونموذج تعديل `/{locale}/feed/{id}/edit`.
+- [x] تفاعلات فورية دون إعادة تحميل الصفحة: الإعجاب، الحفظ، المتابعة، إضافة/حذف التعليقات عبر Server Actions وتحديث الحالة محليًا.
+- [x] المتابعة: زر متابعة في بطاقات المنشورات والملف العام مع عدّادات المتابعين.
+- [x] صفحة المحفوظات `/{locale}/bookmarks` وبحث موحّد `/{locale}/search` (منشورات، أعمال فنية، أعضاء).
+- [x] الإبلاغ عن المنشورات والتعليقات والأعمال والملفات مع منع تكرار البلاغ المفتوح.
+- [x] أدوات الإشراف في `/{locale}/admin`: قائمة البلاغات المفتوحة مع معاينة المحتوى وزر التجاهل/الحل/إزالة المحتوى وتسجيل الإجراءات في `moderation_actions` و`audit_logs`.
+- [x] bucket خاص `posts` بسياسات وروابط موقعة، وتحديث تصدير البيانات وحذف الحساب ليشملا بيانات المجتمع وتنظيف صور المنشورات.
+
 ### الخطوة التالية
 
-- **المرحلة الثالثة:** Community Feed والمنشورات والتعليقات والتفاعلات والمتابعة والحفظ والبحث والإبلاغ وأدوات الإشراف.
+- **المرحلة الرابعة:** Launch Preparation — اختبار أمني، حد المعدل، CSP، اختبارات شاملة، وسياسات النشر.
 
 انظر [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) و [docs/DATABASE.md](docs/DATABASE.md) للتفاصيل.
 

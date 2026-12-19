@@ -81,6 +81,29 @@ function getRawErrorKey(error: unknown): string | null {
     "link_url_long",
     "link_url_invalid",
     "links_too_many",
+    "post_not_found",
+    "post_body_long",
+    "post_body_required",
+    "post_category_invalid",
+    "post_images_max",
+    "post_save_failed",
+    "post_upload_failed",
+    "post_delete_failed",
+    "comment_required",
+    "comment_too_long",
+    "comment_not_found",
+    "comment_save_failed",
+    "comment_delete_failed",
+    "report_invalid_target",
+    "report_invalid_reason",
+    "report_details_long",
+    "report_not_found",
+    "report_already_reviewed",
+    "report_already_submitted",
+    "report_save_failed",
+    "reaction_failed",
+    "bookmark_failed",
+    "follow_failed",
   ]);
 
   if (knownKeys.has(message.trim())) return message.trim();
@@ -123,6 +146,9 @@ function getRawErrorKey(error: unknown): string | null {
     }
     if (message.includes("verification_requests_one_pending_per_user")) {
       return "request_pending";
+    }
+    if (message.includes("reports_reporter_target_open_unique")) {
+      return "report_already_submitted";
     }
     return "invalid_input";
   }

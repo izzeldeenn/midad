@@ -1,5 +1,13 @@
 import Link from "next/link";
-import { LogIn, Settings, Shield, UserPlus, LogOut } from "lucide-react";
+import {
+  Bookmark,
+  LogIn,
+  Search,
+  Settings,
+  Shield,
+  UserPlus,
+  LogOut,
+} from "lucide-react";
 import { buttonVariants, cn } from "@midad/ui";
 import type { Locale } from "@/lib/i18n/config";
 import type { Dictionary } from "@/lib/i18n/types";
@@ -66,11 +74,27 @@ export function SiteHeader({
         </nav>
 
         <div className="ms-auto flex items-center gap-1.5 lg:ms-0">
+          <Link
+            href={`/${locale}/search`}
+            aria-label={dict.nav.search}
+            title={dict.nav.search}
+            className="inline-flex size-9 items-center justify-center rounded-lg border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] transition-colors hover:bg-[var(--muted)]"
+          >
+            <Search className="size-4" aria-hidden="true" />
+          </Link>
           <LocaleSwitcher locale={locale} label={dict.common.switchLanguage} />
           <ThemeToggle label={dict.common.themeToggle} />
 
           {session.user && session.profile ? (
             <>
+              <Link
+                href={`/${locale}/bookmarks`}
+                aria-label={dict.nav.bookmarks}
+                title={dict.nav.bookmarks}
+                className="hidden size-9 items-center justify-center rounded-lg border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] transition-colors hover:bg-[var(--muted)] sm:inline-flex"
+              >
+                <Bookmark className="size-4" aria-hidden="true" />
+              </Link>
               <Link
                 href={profileHref}
                 className="ms-1 hidden items-center gap-2 rounded-full border border-[var(--border)] bg-[var(--card)] py-1 pe-3 ps-1 text-sm font-medium transition-colors hover:bg-[var(--muted)] sm:inline-flex"

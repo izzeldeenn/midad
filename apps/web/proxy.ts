@@ -2,7 +2,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import { defaultLocale, isLocale, locales } from "@/lib/i18n/config";
 import { updateSession } from "@/lib/supabase/proxy";
 
-const PROTECTED_SEGMENTS = ["onboarding", "settings", "admin"];
+const PROTECTED_SEGMENTS = ["onboarding", "settings", "admin", "bookmarks"];
 
 function copyCookies(from: NextResponse, to: NextResponse) {
   from.cookies.getAll().forEach((cookie) => {

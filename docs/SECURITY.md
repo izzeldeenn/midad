@@ -15,12 +15,12 @@ Security is a launch gate, not a later hardening task. This document records the
 - Supabase Auth email/password with optional email confirmation; recovery through email link → `/auth/callback` → `/{locale}/reset-password`.
 - The callback validates the `next` redirect to a single leading `/` to prevent open redirects.
 - Sessions are refreshed in `apps/web/proxy.ts`; cookies are set via `@supabase/ssr`.
-- Protected route segments: `/onboarding`, `/settings`, `/admin`. Every protected page also verifies the user server-side; `/admin` verifies moderator/admin role assignments.
+- Protected route segments: `/onboarding`, `/settings`, `/admin`, `/bookmarks`. Every protected page also verifies the user server-side; `/admin` verifies moderator/admin role assignments.
 - Logout is via a server action (`signOutAction`) that clears the session and redirects to the locale home.
 
 ## 3. Database security invariants
 
-- RLS enabled on every table in `public` (universities, faculties, departments, profiles, memberships, roles, user_roles, verification_requests, audit_logs, artwork_categories, artworks, artwork_media, tags, artwork_tags).
+- RLS enabled on every table in `public` (universities, faculties, departments, profiles, memberships, roles, user_roles, verification_requests, audit_logs, artwork_categories, artworks, artwork_media, tags, artwork_tags, posts, post_media, comments, reactions, bookmarks, follows, reports, moderation_actions).
 - `SECURITY DEFINER` functions pin `search_path = public, pg_temp`; `PUBLIC` execute is revoked and granted only to `anon`/`authenticated` where needed.
 - Users cannot self-assign roles or verified status:
   - `user_roles` writes are admin-only;
@@ -29,6 +29,9 @@ Security is a launch gate, not a later hardening task. This document records the
   - verification approval is an atomic RPC checking `can_moderate_university` and recording an audit entry.
 - Username uniqueness is checked via RPC before signup and enforced by a unique constraint; the trigger resolves rare races with a safe fallback.
 - `profiles` direct SELECT is limited to self/moderators; anonymous/public reads use `get_public_profile`.
+- Community content is accessed through `SECURITY DEFINER` RPCs with pinned `search_path`: `get_feed_posts`, `get_post_detail`, `get_post_comments`, `search_public_profiles` and `search_artworks`. Private posts are owner-only; unlisted posts are hidden from feeds and only reachable by direct link/bookmark on a public profile.
+- Interaction toggles (`toggle_post_reaction`, `toggle_post_bookmark`, `toggle_follow`) require `auth.uid()`, re-check target visibility, and prevent self-follow. Comments/reactions/bookmarks are scoped to the authenticated user by RLS.
+- Reports are readable only by their reporter and moderators. Only moderators can call `get_moderation_reports` / `review_report`; every moderation decision is recorded in `moderation_actions` and `audit_logs`.
 
 ## 4. File uploads & storage
 
@@ -37,8 +40,9 @@ Security is a launch gate, not a later hardening task. This document records the
 - **Re-encoding & metadata stripping:** Sharp auto-orients, downsizes (artwork ≤ 2560px, avatar ≤ 1024px, cover ≤ 2400px) and re-encodes every image to WebP, discarding EXIF/XMP/IPTC metadata and invalid polyglot payloads.
 - `avatars` bucket: public read, authenticated write restricted to folder `{auth.uid()}/...`.
 - `artworks` bucket: private. Path layout `{auth.uid()}/{artwork_id}/{random}.webp`. Storage `SELECT` is allowed only through the `can_access_artwork_media` helper: owner always, or `public`/`unlisted` works on public profiles; `INSERT` additionally requires the path's artwork id to belong to `auth.uid()`. Media is delivered to pages using short-lived signed URLs (1 hour).
-- `artwork_media` and `artwork_tags` RLS mirrors artwork visibility (only public artworks on public profiles are readable by visitors; owners see all their rows).
-- Deletion of artworks removes DB rows and attempts storage cleanup; account deletion cleans both avatars and artworks folders before removing the auth user.
+- `posts` bucket: private. Path layout `{auth.uid()}/{post_id}/{random}.webp`. Storage `SELECT` is allowed only through the `can_access_post_media` helper: owner always, or `public`/`unlisted` posts on public profiles; `INSERT` requires the path's post id to belong to `auth.uid()`. Post images are re-encoded (max 2048px) and delivered via short-lived signed URLs (1 hour).
+- `artwork_media`/`artwork_tags` and `post_media`/`comments` RLS mirrors content visibility (only viewable content is readable by visitors; owners see all their rows).
+- Deletion of artworks/posts removes DB rows and attempts storage cleanup; account deletion cleans avatars, artworks and posts storage folders before removing the auth user.
 
 ## 5. Error handling & data exposure
 
@@ -52,8 +56,10 @@ Security is a launch gate, not a later hardening task. This document records the
 - Users can set `is_public = false` to hide their profile from public pages/APIs (owners still see a private preview); artwork galleries and `get_artwork_detail` also require a public profile for non-owners.
 - Users can set `show_university = false`; `get_public_profile` returns null academic fields and the UI shows a hidden notice.
 - Per-artwork privacy: `public` (portfolio + shareable), `unlisted` (hidden from portfolio, direct link only) and `private` (owner only). `get_artwork_detail` and the storage helper enforce these rules server-side.
-- Account data export: `GET /api/account/export` returns JSON for the authenticated user (profile, memberships, roles, verification requests, artworks with media and tags), `Cache-Control: no-store`.
-- Account deletion: requires typing `DELETE`, cleans the user's avatar/artwork storage folders and uses the server-side service role to remove the auth user; FK cascades remove profile, memberships, roles assignments, verification requests, artworks, media links and artwork/tag links.
+- Per-post privacy: `public` (appears in feed/search), `unlisted` (hidden from feeds/search but reachable via direct link or bookmarks on a public profile) and `private` (owner only). Feeds, detail and storage helpers enforce these rules server-side.
+- Reporting & moderation: any authenticated user can report posts, comments, artworks or profiles (duplicate open reports per target are rejected). Reports are visible to the reporter and moderators; moderators dismiss, resolve or remove content from `/admin`, recording `moderation_actions` and `audit_logs`.
+- Account data export: `GET /api/account/export` returns JSON for the authenticated user (profile, memberships, roles, verification requests, artworks with media and tags, posts, comments, reactions, bookmarks, following), `Cache-Control: no-store`.
+- Account deletion: requires typing `DELETE`, cleans the user's avatar/artwork/post storage folders and uses the server-side service role to remove the auth user; FK cascades remove profile, memberships, roles assignments, verification requests, artworks/media/tags, posts/post media, comments, reactions, bookmarks and follows.
 - Analytics: none beyond Supabase/database operations. No trackers, no ad networks, no data sale.
 
 ## 7. Launch checklist (from the foundation spec)
@@ -62,9 +68,9 @@ Security is a launch gate, not a later hardening task. This document records the
 - [x] Service role key never in browser code.
 - [x] Ownership checked for every mutation (RLS + actions).
 - [ ] Rate limiting for signup, comments and voting (Supabase Auth limits + edge/application layer).
-- [x] File upload protections and private signed-URL storage for the avatars and artworks buckets (MIME/signature/size validation, Sharp re-encoding with EXIF stripping).
-- [ ] Spam protection and reporting workflow (community phase).
-- [x] Administrative actions recorded in `audit_logs` (verification review now; extend to all admin mutations).
+- [x] File upload protections and private signed-URL storage for the avatars, artworks and posts buckets (MIME/signature/size validation, Sharp re-encoding with EXIF stripping).
+- [x] Content reporting workflow and moderator review tools with moderation/audit logs (rate limiting and CAPTCHA still pending).
+- [x] Administrative actions recorded in `audit_logs` (verification review and report moderation; extend to future admin mutations).
 - [ ] Backups and restore drill.
 - [ ] Staging/production environment separation.
 - [ ] Privacy policy, terms of use and copyright policy pages published (Phase 4).

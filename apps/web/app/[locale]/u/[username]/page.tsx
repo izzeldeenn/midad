@@ -24,6 +24,7 @@ import {
 import type { ExternalLink, MembershipType } from "@midad/shared";
 import {
   formatDate,
+  formatNumber,
   isLocale,
   type Locale,
 } from "@/lib/i18n/config";
@@ -32,8 +33,10 @@ import { getSession } from "@/lib/session";
 import { localizedName, safeHttpUrl } from "@/lib/localize";
 import { createClient } from "@/lib/supabase/server";
 import { ARTWORK_LIST_SELECT, mapArtworkRow } from "@/lib/artworks";
+import { fetchProfileFollowInfo } from "@/lib/community";
 import { getSignedMediaUrls } from "@/lib/storage";
 import { Avatar } from "@/components/ui/avatar";
+import { FollowButton } from "@/components/community/follow-button";
 import { SetupNotice } from "@/components/ui/setup-notice";
 import { CopyLinkButton } from "@/components/ui/copy-link-button";
 import {
@@ -182,6 +185,7 @@ export default async function PublicProfilePage({
     facultyRes,
     departmentRes,
     artworksRes,
+    followInfo,
   ] = await Promise.all([
       session.supabase
         .from("memberships")
@@ -214,6 +218,7 @@ export default async function PublicProfilePage({
         .select(ARTWORK_LIST_SELECT)
         .eq("user_id", profile.id)
         .order("created_at", { ascending: false }),
+      fetchProfileFollowInfo(session.supabase, profile.id),
     ]);
 
   const memberships = (membershipsRes.data ?? []) as Array<{
@@ -304,7 +309,16 @@ export default async function PublicProfilePage({
                 <Pencil className="size-3.5" aria-hidden="true" />
                 {t.editProfile}
               </Link>
-            ) : null}
+            ) : (
+              <FollowButton
+                locale={locale}
+                dict={dict}
+                targetUserId={profile.id}
+                initialFollowing={followInfo.viewerFollowing}
+                signedIn={Boolean(session.user)}
+                loginNext={`/${locale}/u/${profile.username}`}
+              />
+            )}
           </div>
 
           <div className="mt-5 space-y-3">
@@ -318,6 +332,13 @@ export default async function PublicProfilePage({
             </div>
             <p dir="ltr" className="text-sm font-medium text-[var(--muted-foreground)]">
               @{profile.username}
+            </p>
+            <p className="text-xs text-[var(--muted-foreground)]">
+              {formatNumber(followInfo.followerCount, locale)}{" "}
+              {dict.community.post.followersLabel}
+              {" · "}
+              {formatNumber(followInfo.followingCount, locale)}{" "}
+              {dict.community.post.followingCountLabel}
             </p>
 
             {memberships.length > 0 ? (

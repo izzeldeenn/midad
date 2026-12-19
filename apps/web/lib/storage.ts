@@ -118,8 +118,9 @@ export async function processImageFile(
   }
 }
 
-export async function getSignedMediaUrls(
+export async function getSignedUrls(
   supabase: SupabaseClient,
+  bucket: "artworks" | "posts",
   paths: string[],
   expiresInSeconds = 3600,
 ): Promise<Record<string, string>> {
@@ -127,7 +128,7 @@ export async function getSignedMediaUrls(
   if (uniquePaths.length === 0) return {};
 
   const { data, error } = await supabase.storage
-    .from("artworks")
+    .from(bucket)
     .createSignedUrls(uniquePaths, expiresInSeconds);
 
   if (error || !data) return {};
@@ -139,6 +140,22 @@ export async function getSignedMediaUrls(
     }
   }
   return map;
+}
+
+export async function getSignedMediaUrls(
+  supabase: SupabaseClient,
+  paths: string[],
+  expiresInSeconds = 3600,
+): Promise<Record<string, string>> {
+  return getSignedUrls(supabase, "artworks", paths, expiresInSeconds);
+}
+
+export async function getSignedPostMediaUrls(
+  supabase: SupabaseClient,
+  paths: string[],
+  expiresInSeconds = 3600,
+): Promise<Record<string, string>> {
+  return getSignedUrls(supabase, "posts", paths, expiresInSeconds);
 }
 
 export function storagePathFromPublicUrl(bucket: string, url: string | null): string | null {
@@ -203,6 +220,28 @@ export async function removeUserStorageFolders(
     }
     if (mediaPaths.length > 0) {
       await supabase.storage.from("artworks").remove(mediaPaths);
+    }
+  } catch {
+    // Best-effort cleanup.
+  }
+
+  try {
+    const { data: postFolders } = await supabase.storage
+      .from("posts")
+      .list(userId, { limit: 100 });
+    const postPaths: string[] = [];
+    for (const folder of postFolders ?? []) {
+      if (!folder.name) continue;
+      const folderPath = `${userId}/${folder.name}`;
+      const { data: files } = await supabase.storage
+        .from("posts")
+        .list(folderPath, { limit: 100 });
+      for (const file of files ?? []) {
+        if (file.name) postPaths.push(`${folderPath}/${file.name}`);
+      }
+    }
+    if (postPaths.length > 0) {
+      await supabase.storage.from("posts").remove(postPaths);
     }
   } catch {
     // Best-effort cleanup.
