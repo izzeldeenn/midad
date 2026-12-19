@@ -113,19 +113,20 @@ supabase db push        # يطبق الترحيلات
 ### 3. متغيرات البيئة
 
 ```bash
-cp .env.example .env.local
+cp .env.example apps/web/.env.local
 ```
 
 املأ القيم من **Project Settings → API**:
 
 ```env
 NEXT_PUBLIC_SUPABASE_URL=https://your-project-ref.supabase.co
-NEXT_PUBLIC_SUPABASE_ANON_KEY=your-anon-key
-SUPABASE_SERVICE_ROLE_KEY=your-service-role-key   # خادم فقط — لحذف الحساب
+NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=your-publishable-key
+SUPABASE_SECRET_KEY=your-secret-key   # خادم فقط — لحذف الحساب
 NEXT_PUBLIC_SITE_URL=http://localhost:3000
 ```
 
-> **مهم:** لا تضع `SUPABASE_SERVICE_ROLE_KEY` أبدًا في متغير يبدأ بـ `NEXT_PUBLIC_` أو في كود العميل.
+> المشاريع الأقدم تستخدم `NEXT_PUBLIC_SUPABASE_ANON_KEY` و`SUPABASE_SERVICE_ROLE_KEY`؛ الكود يدعم الاسمين.
+> **مهم:** لا تضع `SUPABASE_SECRET_KEY` أو `SUPABASE_SERVICE_ROLE_KEY` أبدًا في متغير يبدأ بـ `NEXT_PUBLIC_` أو في كود العميل.
 > بدون Supabase يمكن تشغيل الواجهة العامة فقط، وستظهر رسالة إعداد للمسارات التي تحتاج قاعدة البيانات.
 
 ### 4. التشغيل

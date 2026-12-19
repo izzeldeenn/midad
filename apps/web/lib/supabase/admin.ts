@@ -8,7 +8,10 @@ import { getSupabaseEnv } from "./config";
  */
 export function createAdminClient() {
   const env = getSupabaseEnv();
-  const serviceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY?.trim();
+  // Supports both the new secret key name and the legacy service role key.
+  const serviceRoleKey =
+    process.env.SUPABASE_SECRET_KEY?.trim() ||
+    process.env.SUPABASE_SERVICE_ROLE_KEY?.trim();
   if (!env.configured || !serviceRoleKey || serviceRoleKey.startsWith("your-")) {
     return null;
   }

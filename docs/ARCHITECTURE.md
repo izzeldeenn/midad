@@ -137,7 +137,7 @@ Future modules (`artworks`, `community`, `challenges`, `learning`, `marketplace`
 
 - Frontend: Vercel or any Node host supporting Next.js 16 (`npm run build` / `npm run start`).
 - Database/Auth/Storage: Supabase hosted project.
-- Environment variables: see `.env.example`; set `NEXT_PUBLIC_SITE_URL` to the production origin and add `/auth/callback` to Supabase Redirect URLs.
+- Environment variables: copy `.env.example` to `apps/web/.env.local` (Next.js loads env files from the app directory); set `NEXT_PUBLIC_SITE_URL` to the production origin and add `/auth/callback` to Supabase Redirect URLs. Both the new publishable/secret key names and legacy anon/service-role names are supported.
 - CI: `.github/workflows/ci.yml` runs install, lint, typecheck and build on pushes and pull requests.
 
 ## 9. Known limitations / next steps

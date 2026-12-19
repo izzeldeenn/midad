@@ -18,8 +18,8 @@ export function SetupNotice({
           dir="ltr"
           className="overflow-x-auto rounded-xl bg-[var(--muted)] p-4 text-xs leading-relaxed text-[var(--foreground)]"
         >
-{`cp .env.example .env.local
-# fill NEXT_PUBLIC_SUPABASE_URL and NEXT_PUBLIC_SUPABASE_ANON_KEY
+{`cp .env.example apps/web/.env.local
+# fill NEXT_PUBLIC_SUPABASE_URL and NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY
 npm run dev`}
         </pre>
       </CardContent>

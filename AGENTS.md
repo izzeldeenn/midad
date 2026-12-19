@@ -39,7 +39,7 @@ Guidelines for AI coding agents and contributors working in this repository.
 ## Security & database invariants
 
 - Every table in `public` must have RLS enabled and explicit policies. Never disable RLS.
-- Service role key is server-only (`lib/supabase/admin.ts` imports `server-only`). Never reference `SUPABASE_SERVICE_ROLE_KEY` in client code or `NEXT_PUBLIC_*`.
+- Secret/service role key is server-only (`lib/supabase/admin.ts` imports `server-only`). Never reference `SUPABASE_SECRET_KEY` or `SUPABASE_SERVICE_ROLE_KEY` in client code or `NEXT_PUBLIC_*`.
 - Public profile reads must go through `get_public_profile()` RPC so hidden fields (`show_university`, private profiles) cannot leak through direct table queries. `profiles` table SELECT is restricted to the owner and moderators.
 - Privileged membership changes go through RPCs (`set_my_memberships`, `review_verification_request`), not direct table updates.
 - Use helper functions `is_admin()`, `is_moderator()`, `can_moderate_university()` in policies. Keep `search_path` pinned in `SECURITY DEFINER` functions and revoke `public` execute grants then grant to specific roles.
