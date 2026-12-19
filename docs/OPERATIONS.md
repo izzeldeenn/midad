@@ -50,6 +50,25 @@ Server Actions enforce fixed-window in-memory limits (`apps/web/lib/rate-limit.t
 | Profile / image / membership settings (per user) | 30 / 10 min each |
 | Verification request (per user) | 10 / hour |
 | Moderation actions (per moderator) | 60 / minute |
+| Challenges: create / update / delete / status (per user) | 10 / hour · 30 / 10 min · 10 / hour · 30 / 10 min |
+| Challenge submit / withdraw / vote (per user) | 10 / hour · 30 / 10 min · 120 / minute |
+| Critique request / add / close / delete / helpful (per user) | 10 / hour · 20 / 5 min · 30 / 10 min · 60 / 5 min · 60 / 5 min |
+| Exhibitions: create / update / delete / status (per user) | 10 / hour · 30 / 10 min · 10 / hour · 30 / 10 min |
+| Exhibition add / remove artwork (per user) | 60 / 10 min each |
+| Ambassador appoint / remove (per user) | 30 / hour · 60 / hour |
+| Learning: path create / update / delete (per user) | 10 / hour · 30 / 10 min · 10 / hour |
+| Learning: course create / update / delete (per user) | 10 / hour · 30 / 10 min · 10 / hour |
+| Learning: lesson create / update / delete (per user) | 20 / hour · 40 / 10 min · 20 / hour |
+| Learning: resource add / delete, bookmark, completion (per user) | 30 / 10 min · 40 / 10 min · 120 / min · 120 / min |
+| Learning: rate lesson (per user) | 60 / 10 min |
+| Marketplace: create / update / delete product (per user) | 10 / hour · 40 / 10 min · 20 / hour |
+| Marketplace: delete image / send inquiry (per user) | 60 / 10 min · 20 / hour |
+| Collaboration: create / update / delete project (per user) | 10 / hour · 40 / 10 min · 20 / hour |
+| Collaboration: apply / review application (per user) | 20 / hour · 60 / 10 min |
+| Events: create / update / delete event (per user) | 10 / hour · 40 / 10 min · 20 / hour |
+| Events: upload media / delete media (per user) | 30 / hour · 60 / hour |
+| Events: register / cancel registration (per user) | 30 / 10 min each |
+| Art games: save score (per user) | 30 / 10 min |
 
 Notes:
 
@@ -85,6 +104,9 @@ scripts/backup.sh
 rclone sync supabase:avatars  offsite:midad/avatars
 rclone sync supabase:artworks offsite:midad/artworks
 rclone sync supabase:posts    offsite:midad/posts
+rclone sync supabase:learning offsite:midad/learning
+rclone sync supabase:products offsite:midad/products
+rclone sync supabase:events   offsite:midad/events
 ```
 
 ### Restore & drill
@@ -116,7 +138,7 @@ Drill before launch and at least quarterly:
 ## 4. Deployment & rollback
 
 1. Take a fresh backup (and confirm Supabase PITR is enabled) before applying new migrations.
-2. Apply new migrations from `supabase/migrations/` in order and regenerate combined SQL (`apply_all.sql`, plus a phase-specific file when appropriate).
+2. Apply new migrations from `supabase/migrations/` in order and regenerate combined SQL (`apply_all.sql`, plus a phase-specific file when appropriate — Phase 6 uses `apply_phase6.sql` for migrations `0010`–`0016`).
 3. Deploy the matching app build; run `npm run check` and `npm run build` in CI before promoting.
 4. Run the smoke test:
 

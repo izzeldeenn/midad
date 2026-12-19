@@ -29,6 +29,29 @@ export async function GET() {
     reactionsRes,
     bookmarksRes,
     followsRes,
+    challengesRes,
+    submissionsRes,
+    votesRes,
+    critiqueRequestsRes,
+    critiquesRes,
+    achievementsRes,
+    exhibitionsRes,
+    ambassadorsRes,
+    learningPathsRes,
+    coursesRes,
+    lessonsRes,
+    resourcesRes,
+    learningProgressRes,
+    lessonBookmarksRes,
+    lessonRatingsRes,
+    productsRes,
+    productInquiriesRes,
+    projectsRes,
+    projectApplicationsRes,
+    projectMembersRes,
+    eventsRes,
+    eventRegistrationsRes,
+    gameScoresRes,
   ] = await Promise.all([
       supabase.from("profiles").select("*").eq("id", user.id).maybeSingle(),
       supabase
@@ -81,6 +104,121 @@ export async function GET() {
         .select("following_id, created_at")
         .eq("follower_id", user.id)
         .order("created_at", { ascending: false }),
+      supabase
+        .from("challenges")
+        .select(
+          "id, university_id, category_id, title, description, rules, status, starts_at, submissions_deadline_at, voting_deadline_at, max_votes_per_user, created_at, updated_at",
+        )
+        .eq("created_by", user.id)
+        .order("created_at", { ascending: false }),
+      supabase
+        .from("challenge_submissions")
+        .select("id, challenge_id, artwork_id, statement, created_at")
+        .eq("user_id", user.id)
+        .order("created_at", { ascending: false }),
+      supabase
+        .from("challenge_votes")
+        .select("challenge_id, submission_id, created_at")
+        .eq("voter_id", user.id)
+        .order("created_at", { ascending: false }),
+      supabase
+        .from("critique_requests")
+        .select("id, artwork_id, focus, note, status, closed_at, created_at")
+        .eq("user_id", user.id)
+        .order("created_at", { ascending: false }),
+      supabase
+        .from("artwork_critiques")
+        .select("id, request_id, artwork_id, axis, body, helpful_marked_at, created_at")
+        .eq("user_id", user.id)
+        .order("created_at", { ascending: false }),
+      supabase.rpc("get_user_achievements", { p_user_id: user.id }),
+      supabase
+        .from("exhibitions")
+        .select(
+          "id, university_id, title, description, curator_note, status, starts_at, ends_at, created_at, updated_at",
+        )
+        .eq("created_by", user.id)
+        .order("created_at", { ascending: false }),
+      supabase
+        .from("department_ambassadors")
+        .select("id, department_id, bio, term_start, term_end, is_active, created_at")
+        .eq("user_id", user.id)
+        .order("created_at", { ascending: false }),
+      supabase
+        .from("learning_paths")
+        .select("id, title, description, status, created_at, updated_at")
+        .eq("created_by", user.id)
+        .order("created_at", { ascending: false }),
+      supabase
+        .from("courses")
+        .select("id, path_id, title, description, level, status, sort_order, created_at, updated_at")
+        .eq("created_by", user.id)
+        .order("created_at", { ascending: false }),
+      supabase
+        .from("lessons")
+        .select("id, course_id, title, content, external_url, duration_minutes, sort_order, created_at, updated_at")
+        .eq("created_by", user.id)
+        .order("created_at", { ascending: false }),
+      supabase
+        .from("resources")
+        .select("id, lesson_id, title, url, storage_path, created_at")
+        .eq("created_by", user.id)
+        .order("created_at", { ascending: false }),
+      supabase
+        .from("learning_progress")
+        .select("lesson_id, completed_at")
+        .eq("user_id", user.id)
+        .order("completed_at", { ascending: false }),
+      supabase
+        .from("lesson_bookmarks")
+        .select("lesson_id, created_at")
+        .eq("user_id", user.id)
+        .order("created_at", { ascending: false }),
+      supabase
+        .from("lesson_ratings")
+        .select("lesson_id, rating, created_at, updated_at")
+        .eq("user_id", user.id)
+        .order("created_at", { ascending: false }),
+      supabase
+        .from("products")
+        .select("id, title, description, product_type, price, status, created_at, updated_at")
+        .eq("created_by", user.id)
+        .order("created_at", { ascending: false }),
+      supabase
+        .from("product_inquiries")
+        .select("id, product_id, message, created_at")
+        .eq("buyer_id", user.id)
+        .order("created_at", { ascending: false }),
+      supabase
+        .from("projects")
+        .select("id, title, description, status, max_members, deadline, created_at, updated_at")
+        .eq("created_by", user.id)
+        .order("created_at", { ascending: false }),
+      supabase
+        .from("project_applications")
+        .select("id, project_id, message, status, reviewed_at, created_at")
+        .eq("applicant_id", user.id)
+        .order("created_at", { ascending: false }),
+      supabase
+        .from("project_members")
+        .select("project_id, role, joined_at")
+        .eq("user_id", user.id)
+        .order("joined_at", { ascending: false }),
+      supabase
+        .from("events")
+        .select("id, university_id, title, description, location, starts_at, ends_at, capacity, status, created_at, updated_at")
+        .eq("created_by", user.id)
+        .order("created_at", { ascending: false }),
+      supabase
+        .from("event_registrations")
+        .select("event_id, created_at")
+        .eq("user_id", user.id)
+        .order("created_at", { ascending: false }),
+      supabase
+        .from("game_scores")
+        .select("game_key, score, created_at")
+        .eq("user_id", user.id)
+        .order("created_at", { ascending: false }),
     ]);
 
   const payload = {
@@ -100,6 +238,29 @@ export async function GET() {
     reactions: reactionsRes.data ?? [],
     bookmarks: bookmarksRes.data ?? [],
     following: followsRes.data ?? [],
+    challenges_created: challengesRes.data ?? [],
+    challenge_submissions: submissionsRes.data ?? [],
+    challenge_votes: votesRes.data ?? [],
+    critique_requests: critiqueRequestsRes.data ?? [],
+    critiques: critiquesRes.data ?? [],
+    achievements: achievementsRes.data ?? [],
+    exhibitions_curated: exhibitionsRes.data ?? [],
+    department_ambassadors: ambassadorsRes.data ?? [],
+    learning_paths_created: learningPathsRes.data ?? [],
+    courses_created: coursesRes.data ?? [],
+    lessons_created: lessonsRes.data ?? [],
+    lesson_resources: resourcesRes.data ?? [],
+    learning_progress: learningProgressRes.data ?? [],
+    lesson_bookmarks: lessonBookmarksRes.data ?? [],
+    lesson_ratings: lessonRatingsRes.data ?? [],
+    products: productsRes.data ?? [],
+    product_inquiries: productInquiriesRes.data ?? [],
+    projects_created: projectsRes.data ?? [],
+    project_applications: projectApplicationsRes.data ?? [],
+    project_memberships: projectMembersRes.data ?? [],
+    events_created: eventsRes.data ?? [],
+    event_registrations: eventRegistrationsRes.data ?? [],
+    game_scores: gameScoresRes.data ?? [],
   };
 
   return new NextResponse(JSON.stringify(payload, null, 2), {

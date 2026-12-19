@@ -64,10 +64,50 @@ export function SiteFooter({
             </li>
             <li>
               <Link
+                href={`/${locale}/exhibitions`}
+                className="text-[var(--muted-foreground)] hover:text-[var(--foreground)]"
+              >
+                {dict.nav.exhibitions}
+              </Link>
+            </li>
+            <li>
+              <Link
+                href={`/${locale}/ambassadors`}
+                className="text-[var(--muted-foreground)] hover:text-[var(--foreground)]"
+              >
+                {dict.nav.ambassadors}
+              </Link>
+            </li>
+            <li>
+              <Link
                 href={`/${locale}/learning`}
                 className="text-[var(--muted-foreground)] hover:text-[var(--foreground)]"
               >
                 {dict.nav.learning}
+              </Link>
+            </li>
+            <li>
+              <Link
+                href={`/${locale}/collaboration`}
+                className="text-[var(--muted-foreground)] hover:text-[var(--foreground)]"
+              >
+                {dict.nav.collaboration}
+              </Link>
+            </li>
+            <li>
+              <Link
+                href={`/${locale}/events`}
+                className="text-[var(--muted-foreground)] hover:text-[var(--foreground)]"
+              >
+                {dict.nav.events}
+              </Link>
+            </li>
+            <li>
+              <Link
+                href={`/${locale}/games`}
+                className="text-[var(--muted-foreground)] hover:text-[var(--foreground)]"
+              >
+                {dict.nav.games}
               </Link>
             </li>
           </ul>

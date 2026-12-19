@@ -2,6 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import {
+  Award,
   BadgeCheck,
   Building2,
   CalendarDays,
@@ -34,6 +35,8 @@ import { localizedName, safeHttpUrl } from "@/lib/localize";
 import { createClient } from "@/lib/supabase/server";
 import { ARTWORK_LIST_SELECT, mapArtworkRow } from "@/lib/artworks";
 import { fetchProfileFollowInfo } from "@/lib/community";
+import { fetchUserAchievements } from "@/lib/challenges";
+import { fetchProfileAmbassadors } from "@/lib/ambassadors";
 import { getSignedMediaUrls } from "@/lib/storage";
 import { Avatar } from "@/components/ui/avatar";
 import { FollowButton } from "@/components/community/follow-button";
@@ -186,6 +189,8 @@ export default async function PublicProfilePage({
     departmentRes,
     artworksRes,
     followInfo,
+    achievements,
+    ambassadors,
   ] = await Promise.all([
       session.supabase
         .from("memberships")
@@ -219,6 +224,8 @@ export default async function PublicProfilePage({
         .eq("user_id", profile.id)
         .order("created_at", { ascending: false }),
       fetchProfileFollowInfo(session.supabase, profile.id),
+      fetchUserAchievements(session.supabase, profile.id),
+      fetchProfileAmbassadors(session.supabase, profile.id),
     ]);
 
   const memberships = (membershipsRes.data ?? []) as Array<{
@@ -445,6 +452,65 @@ export default async function PublicProfilePage({
             </CardContent>
           </Card>
 
+          {ambassadors.length > 0 ? (
+            <Card>
+              <CardHeader>
+                <CardTitle className="flex items-center gap-2 text-base">
+                  <BadgeCheck
+                    className="size-4 text-[var(--primary)]"
+                    aria-hidden="true"
+                  />
+                  {dict.ambassadors.title}
+                </CardTitle>
+              </CardHeader>
+              <CardContent className="space-y-3">
+                {ambassadors.map((ambassador) => {
+                  const departmentName =
+                    locale === "ar"
+                      ? ambassador.departmentNameAr
+                      : ambassador.departmentNameEn;
+                  const universityName =
+                    locale === "ar"
+                      ? ambassador.universityNameAr
+                      : ambassador.universityNameEn;
+                  return (
+                    <div key={ambassador.id} className="space-y-1 text-sm">
+                      <Badge>{dict.ambassadors.ambassadorBadge}</Badge>
+                      <p className="font-medium">{departmentName}</p>
+                      <p className="text-xs text-[var(--muted-foreground)]">
+                        {universityName}
+                      </p>
+                      {ambassador.bio ? (
+                        <p className="text-xs leading-6 text-[var(--muted-foreground)]">
+                          {ambassador.bio}
+                        </p>
+                      ) : null}
+                      <p className="flex items-center gap-1.5 text-xs text-[var(--muted-foreground)]">
+                        <CalendarDays
+                          className="size-3.5"
+                          aria-hidden="true"
+                        />
+                        {dict.ambassadors.termLabel}:{" "}
+                        {formatDate(ambassador.termStart, locale, {
+                          day: "numeric",
+                          month: "long",
+                          year: "numeric",
+                        })}
+                        {ambassador.termEnd
+                          ? ` ${dict.ambassadors.termUntil} ${formatDate(ambassador.termEnd, locale, {
+                              day: "numeric",
+                              month: "long",
+                              year: "numeric",
+                            })}`
+                          : ` — ${dict.ambassadors.termOpen}`}
+                      </p>
+                    </div>
+                  );
+                })}
+              </CardContent>
+            </Card>
+          ) : null}
+
           <Card>
             <CardHeader>
               <CardTitle className="flex items-center gap-2 text-base">
@@ -464,6 +530,55 @@ export default async function PublicProfilePage({
               ) : (
                 <p className="text-sm text-[var(--muted-foreground)]">
                   {t.noSkills}
+                </p>
+              )}
+            </CardContent>
+          </Card>
+
+          <Card>
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2 text-base">
+                <Award className="size-4 text-[var(--primary)]" aria-hidden="true" />
+                {t.achievementsTitle}
+              </CardTitle>
+            </CardHeader>
+            <CardContent>
+              {achievements.length > 0 ? (
+                <ul className="space-y-3">
+                  {achievements.map((achievement, index) => (
+                    <li
+                      key={`${achievement.slug}-${achievement.referenceId ?? "global"}-${index}`}
+                      className="flex items-start gap-2.5 text-sm"
+                    >
+                      <Award
+                        className="mt-0.5 size-4 shrink-0 text-[var(--primary)]"
+                        aria-hidden="true"
+                      />
+                      <div>
+                        <p className="font-medium">
+                          {locale === "ar"
+                            ? achievement.nameAr
+                            : achievement.nameEn}
+                        </p>
+                        <p className="text-xs text-[var(--muted-foreground)]">
+                          {locale === "ar"
+                            ? achievement.descriptionAr
+                            : achievement.descriptionEn}
+                        </p>
+                        <p className="mt-0.5 text-xs text-[var(--muted-foreground)]">
+                          {formatDate(achievement.awardedAt, locale, {
+                            day: "numeric",
+                            month: "long",
+                            year: "numeric",
+                          })}
+                        </p>
+                      </div>
+                    </li>
+                  ))}
+                </ul>
+              ) : (
+                <p className="text-sm text-[var(--muted-foreground)]">
+                  {t.achievementsEmpty}
                 </p>
               )}
             </CardContent>

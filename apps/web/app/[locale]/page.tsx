@@ -2,12 +2,9 @@ import Link from "next/link";
 import {
   ArrowLeft,
   ArrowRight,
-  BadgeCheck,
   BookOpen,
-  Check,
   Compass,
   Copyright,
-  Heart,
   Image as ImageIcon,
   Palette,
   ShieldCheck,
@@ -17,7 +14,7 @@ import {
   UserRound,
   Users,
 } from "lucide-react";
-import { Badge, buttonVariants, cn } from "@midad/ui";
+import { Badge, buttonVariants } from "@midad/ui";
 import type { Locale } from "@/lib/i18n/config";
 import { getDictionary } from "@/lib/i18n/get-dictionary";
 import { getSession } from "@/lib/session";
@@ -25,11 +22,11 @@ import { notFound } from "next/navigation";
 import { isLocale } from "@/lib/i18n/config";
 
 const pillarMeta = [
-  { key: "identity", icon: UserRound, accent: "var(--art-1)" },
-  { key: "portfolio", icon: ImageIcon, accent: "var(--art-2)" },
-  { key: "community", icon: Users, accent: "var(--art-3)" },
-  { key: "challenges", icon: Trophy, accent: "var(--art-1)" },
-  { key: "future", icon: BookOpen, accent: "var(--art-3)" },
+  { key: "identity", icon: UserRound },
+  { key: "portfolio", icon: ImageIcon },
+  { key: "community", icon: Users },
+  { key: "challenges", icon: Trophy },
+  { key: "future", icon: BookOpen },
 ] as const;
 
 const valueMeta = [
@@ -39,419 +36,192 @@ const valueMeta = [
   { key: "transparency", icon: ShieldCheck },
 ] as const;
 
-const journeyKeys = ["step1", "step2", "step3", "step4"] as const;
-const roadmapKeys = ["phase0", "phase1", "phase2", "phase3"] as const;
-
-function HeroArt({
-  labels,
-}: {
-  labels: { portfolio: string; community: string; challenges: string };
-}) {
+function SymmetricalArtwork({ labels }: { labels: { community: string; portfolio: string } }) {
   return (
-    <div className="relative mx-auto w-full max-w-lg" aria-hidden="true">
-      <div className="absolute -inset-6 -z-10 rounded-[3rem] bg-[radial-gradient(circle_at_30%_20%,rgba(217,164,65,0.28),transparent_55%),radial-gradient(circle_at_75%_80%,rgba(163,58,31,0.2),transparent_55%)] blur-2xl" />
+    <div className="symmetrical-art relative mx-auto aspect-square w-full max-w-[620px]" aria-hidden="true">
+      <div className="absolute inset-[8%] rounded-full border border-[var(--new-border)]" />
+      <div className="absolute inset-[17%] rounded-full border border-[var(--new-border)]" />
+      <div className="absolute left-1/2 top-[8%] h-[84%] w-px -translate-x-1/2 bg-[var(--new-border)]" />
+      <div className="absolute left-[8%] top-1/2 h-px w-[84%] -translate-y-1/2 bg-[var(--new-border)]" />
 
-      <div className="relative rounded-[2rem] border border-[var(--border)] bg-[var(--card)] p-5 shadow-soft">
-        <div className="mb-4 flex items-center justify-between">
-          <div className="flex items-center gap-2">
-            <span className="size-2.5 rounded-full bg-[var(--art-1)]" />
-            <span className="size-2.5 rounded-full bg-[var(--art-2)]" />
-            <span className="size-2.5 rounded-full bg-[var(--art-3)]" />
-          </div>
-          <Badge variant="outline" className="gap-1">
-            <Sparkles className="size-3" />
-            MIDĀD
-          </Badge>
-        </div>
-
-        <div className="grid grid-cols-5 gap-3">
-          <div className="col-span-3 overflow-hidden rounded-2xl bg-gradient-to-br from-[#f3d9a6] via-[#e7a76b] to-[#a33a1f] p-4">
-            <div className="flex h-44 flex-col justify-between rounded-xl border border-white/30 bg-white/10 p-4 backdrop-blur-sm sm:h-52">
-              <div className="ms-auto size-12 rounded-full bg-[#fff8ec]/85 sm:size-16" />
-              <svg
-                viewBox="0 0 220 90"
-                className="w-full text-[#fff8ec]"
-                fill="none"
-              >
-                <path
-                  d="M8 78C38 30 64 22 92 50C116 74 140 24 168 38C188 48 202 64 214 78"
-                  stroke="currentColor"
-                  strokeWidth="7"
-                  strokeLinecap="round"
-                />
-                <path
-                  d="M20 88C52 66 84 70 112 80C142 90 178 78 208 88"
-                  stroke="#3b2318"
-                  strokeWidth="3"
-                  strokeLinecap="round"
-                  opacity="0.55"
-                />
-              </svg>
-            </div>
-          </div>
-
-          <div className="col-span-2 flex flex-col gap-3">
-            <div className="flex flex-1 flex-col justify-between rounded-2xl bg-[#2f6f68] p-3 text-[#fff8ec]">
-              <Palette className="size-6 opacity-90" />
-              <p className="text-[0.68rem] font-semibold uppercase tracking-[0.16em] opacity-80">
-                {labels.portfolio}
-              </p>
-            </div>
-            <div className="flex flex-1 flex-col justify-between rounded-2xl bg-[var(--muted)] p-3">
-              <div className="flex -space-x-2 rtl:space-x-reverse">
-                {["#a33a1f", "#d9a441", "#2f6f68"].map((color) => (
-                  <span
-                    key={color}
-                    className="size-7 rounded-full border-2 border-[var(--card)]"
-                    style={{ backgroundColor: color }}
-                  />
-                ))}
-              </div>
-              <p className="text-[0.68rem] font-semibold uppercase tracking-[0.16em] text-[var(--muted-foreground)]">
-                {labels.community}
-              </p>
-            </div>
-            <div className="flex items-center justify-between rounded-2xl border border-dashed border-[var(--border-strong)] bg-[var(--card)] px-3 py-2.5">
-              <Trophy className="size-5 text-[var(--accent-strong)]" />
-              <p className="text-[0.68rem] font-semibold uppercase tracking-[0.14em] text-[var(--muted-foreground)]">
-                {labels.challenges}
-              </p>
-            </div>
-          </div>
-        </div>
-
-        <div className="mt-4 flex items-center justify-between rounded-xl bg-[var(--muted)]/70 px-4 py-3">
-          <div className="flex items-center gap-2 text-xs font-medium text-[var(--muted-foreground)]">
-            <BadgeCheck className="size-4 text-[var(--success)]" />
-            <span>{labels.portfolio}</span>
-          </div>
-          <div className="flex gap-1.5">
-            {["var(--art-1)", "var(--art-2)", "var(--art-3)", "var(--art-4)"].map(
-              (color) => (
-                <span
-                  key={color}
-                  className="size-3.5 rounded-full"
-                  style={{ backgroundColor: color }}
-                />
-              ),
-            )}
-          </div>
-        </div>
+      <div className="absolute left-1/2 top-1/2 size-[54%] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[var(--new-ink)] shadow-[0_24px_70px_rgba(36,44,80,0.18)]">
+        <div className="absolute left-1/2 top-1/2 size-[64%] -translate-x-1/2 -translate-y-1/2 rounded-full border-[clamp(12px,2vw,24px)] border-[var(--new-violet)]" />
+        <div className="absolute left-1/2 top-1/2 size-[24%] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[var(--new-coral)] symmetry-pulse" />
       </div>
 
-      <div className="absolute -bottom-5 -start-4 flex rotate-[-3deg] items-center gap-2 rounded-2xl border border-[var(--border)] bg-[var(--card)] px-4 py-3 shadow-soft">
-        <span className="inline-flex size-8 items-center justify-center rounded-xl bg-[var(--accent-soft)] text-[var(--accent-strong)]">
-          <Heart className="size-4" />
+      <div className="symmetry-float absolute start-[2%] top-[13%] h-[27%] w-[27%] rotate-45 border border-[var(--new-border)] bg-[var(--new-paper)] shadow-[12px 12px 0 rgba(93,76,145,0.12)]">
+        <div className="absolute inset-[18%] rotate-[-45deg] border border-[var(--new-violet)]" />
+        <span className="absolute bottom-3 end-3 rotate-[-45deg] text-[10px] font-bold tracking-[0.18em] text-[var(--new-ink)]">
+          {labels.portfolio}
         </span>
-        <span className="text-xs font-semibold">{labels.community}</span>
       </div>
+
+      <div className="symmetry-float-reverse absolute end-[2%] top-[13%] h-[27%] w-[27%] rotate-45 border border-[var(--new-border)] bg-[var(--new-coral)] shadow-[12px 12px 0 rgba(36,44,80,0.12)]">
+        <div className="absolute inset-[22%] rounded-full border border-[var(--new-ink)]" />
+        <span className="absolute bottom-3 end-3 rotate-[-45deg] text-[10px] font-bold tracking-[0.18em] text-[var(--new-ink)]">
+          {labels.community}
+        </span>
+      </div>
+
+      <div className="symmetry-float absolute bottom-[7%] start-1/2 h-[24%] w-[38%] -translate-x-1/2 border border-[var(--new-border)] bg-[var(--new-mint)]">
+        <div className="absolute inset-x-[12%] top-1/2 h-px -translate-y-1/2 bg-[var(--new-ink)]" />
+        <div className="absolute left-1/2 top-1/2 size-16 -translate-x-1/2 -translate-y-1/2 rotate-45 border border-[var(--new-ink)] bg-[var(--new-paper)]" />
+      </div>
+
+      <div className="absolute start-[3%] top-1/2 flex -translate-y-1/2 items-center gap-2 text-[10px] font-bold uppercase tracking-[0.16em] text-[var(--new-ink)]">
+        <span className="size-2 rounded-full bg-[var(--new-coral)]" />
+        <span>01 / 04</span>
+      </div>
+
+      <Sparkles className="absolute end-[5%] bottom-[4%] size-7 text-[var(--new-violet)]" />
     </div>
   );
 }
 
-export default async function LandingPage({
-  params,
-}: {
-  params: Promise<{ locale: string }>;
-}) {
+export default async function LandingPage({ params }: { params: Promise<{ locale: string }> }) {
   const { locale: rawLocale } = await params;
   if (!isLocale(rawLocale)) notFound();
   const locale: Locale = rawLocale;
 
-  const [dict, session] = await Promise.all([
-    getDictionary(locale),
-    getSession(),
-  ]);
+  const [dict, session] = await Promise.all([getDictionary(locale), getSession()]);
   const t = dict.landing;
   const ForwardIcon = locale === "ar" ? ArrowLeft : ArrowRight;
-  const primaryHref =
-    session.user && session.profile
-      ? `/${locale}/u/${session.profile.username}`
-      : `/${locale}/register`;
-  const primaryLabel =
-    session.user && session.profile ? dict.nav.profile : t.ctaPrimary;
-  const secondaryHref = session.user
-    ? `/${locale}/settings/profile`
-    : `/${locale}/login`;
+  const primaryHref = session.user && session.profile ? `/${locale}/u/${session.profile.username}` : `/${locale}/register`;
+  const primaryLabel = session.user && session.profile ? dict.nav.profile : t.ctaPrimary;
+  const secondaryHref = session.user ? `/${locale}/settings/profile` : `/${locale}/login`;
   const secondaryLabel = session.user ? dict.nav.settings : t.ctaSecondary;
 
   return (
-    <div className="overflow-hidden">
-      {/* Hero */}
-      <section className="hero-wash relative border-b border-[var(--border)]">
-        <div className="bg-paper-grid absolute inset-0 opacity-60" aria-hidden="true" />
-        <div className="relative mx-auto grid max-w-6xl items-center gap-14 px-4 pb-20 pt-16 sm:px-6 lg:grid-cols-[1.05fr_0.95fr] lg:pb-28 lg:pt-24">
-          <div className="space-y-7">
-            <Badge variant="outline" className="gap-2 bg-[var(--card)]/70 px-3 py-1 backdrop-blur">
-              <span className="size-1.5 rounded-full bg-[var(--primary)]" />
-              {t.eyebrow}
-            </Badge>
+    <div className="new-landing overflow-hidden">
+      <section className="relative min-h-[760px] border-b border-[var(--new-border)] px-4 py-16 sm:px-6 lg:flex lg:min-h-[780px] lg:items-center lg:px-10">
+        <div className="new-grid absolute inset-0 opacity-55" aria-hidden="true" />
+        <div className="absolute inset-x-0 top-1/2 hidden h-px -translate-y-1/2 bg-[var(--new-border)] lg:block" />
 
-            <h1 className="text-balance font-display text-4xl font-bold leading-[1.15] tracking-tight sm:text-5xl lg:text-6xl">
-              <span className="block">{t.titleLine1}</span>
-              <span className="mt-1 block text-gradient-ink">{t.titleLine2}</span>
+        <div className="relative mx-auto grid w-full max-w-[1280px] items-center gap-12 lg:grid-cols-2">
+          <div className="mx-auto max-w-[590px] text-center lg:mx-0 lg:text-start">
+            <div className="mx-auto mb-8 flex w-fit items-center gap-3 rounded-full border border-[var(--new-border)] bg-[var(--new-paper)] px-4 py-2 lg:mx-0">
+              <span className="size-2 rounded-full bg-[var(--new-coral)]" />
+              <span className="text-[11px] font-bold uppercase tracking-[0.18em] text-[var(--new-ink)]">{t.eyebrow}</span>
+            </div>
+
+            <h1 className="new-display text-balance text-[clamp(3.7rem,7vw,7rem)] font-medium leading-[1.02] tracking-[-0.035em] text-[var(--new-ink)]">
+              <span className="block px-1 py-1">{t.titleLine1}</span>
+              <span className="mt-3 block px-1 py-1 italic text-[var(--new-violet)]">{t.titleLine2}</span>
             </h1>
 
-            <p className="max-w-xl text-pretty text-base leading-8 text-[var(--muted-foreground)] sm:text-lg">
+            <p className="mx-auto mt-8 max-w-[520px] text-pretty text-base leading-8 text-[var(--new-muted)] sm:text-lg lg:mx-0">
               {t.subtitle}
             </p>
 
-            <div className="flex flex-wrap items-center gap-3">
-              <Link
-                href={primaryHref}
-                className={buttonVariants({ size: "lg" })}
-              >
-                <UserPlus className="size-4" aria-hidden="true" />
+            <div className="mt-9 flex flex-wrap justify-center gap-3 lg:justify-start">
+              <Link href={primaryHref} className={buttonVariants({ size: "lg" }) + " new-primary"}>
+                <UserPlus className="size-4" />
                 {primaryLabel}
-                <ForwardIcon className="size-4" aria-hidden="true" />
+                <ForwardIcon className="size-4" />
               </Link>
-              <Link
-                href={secondaryHref}
-                className={buttonVariants({ variant: "outline", size: "lg" })}
-              >
+              <Link href={secondaryHref} className={buttonVariants({ variant: "outline", size: "lg" }) + " new-secondary"}>
                 {secondaryLabel}
               </Link>
             </div>
-
-            <ul className="flex flex-col gap-2.5 pt-2 text-sm text-[var(--muted-foreground)] sm:flex-row sm:flex-wrap sm:gap-x-6">
-              {[t.trustFree, t.trustOwnership, t.trustIndependent].map((item) => (
-                <li key={item} className="flex items-center gap-2">
-                  <span className="inline-flex size-5 items-center justify-center rounded-full bg-[var(--success-soft)] text-[var(--success)]">
-                    <Check className="size-3" aria-hidden="true" />
-                  </span>
-                  {item}
-                </li>
-              ))}
-            </ul>
           </div>
 
-          <HeroArt
-            labels={{
-              portfolio: dict.nav.profile,
-              community: dict.nav.feed,
-              challenges: dict.nav.challenges,
-            }}
-          />
+          <SymmetricalArtwork labels={{ portfolio: dict.nav.profile, community: dict.nav.feed }} />
         </div>
       </section>
 
-      {/* Pillars */}
-      <section id="pillars" className="mx-auto max-w-6xl px-4 py-20 sm:px-6 lg:py-24">
-        <div className="mx-auto max-w-2xl text-center">
-          <p className="text-xs font-bold uppercase tracking-[0.2em] text-[var(--primary)]">
-            {t.eyebrow}
-          </p>
-          <h2 className="mt-3 text-balance font-display text-3xl font-bold tracking-tight sm:text-4xl">
-            {t.pillarsTitle}
-          </h2>
-          <p className="mt-4 text-pretty leading-8 text-[var(--muted-foreground)]">
-            {t.pillarsSubtitle}
-          </p>
+      <section className="mx-auto max-w-[1280px] px-4 py-24 sm:px-6 lg:py-32">
+        <div className="grid items-end gap-8 border-b border-[var(--new-border)] pb-10 lg:grid-cols-[1fr_auto]">
+          <div>
+            <p className="text-[11px] font-bold uppercase tracking-[0.22em] text-[var(--new-violet)]">{t.eyebrow}</p>
+            <h2 className="new-display mt-4 max-w-3xl text-balance text-5xl leading-[0.95] tracking-[-0.04em] text-[var(--new-ink)] sm:text-6xl">
+              {t.pillarsTitle}
+            </h2>
+          </div>
+          <Compass className="hidden size-16 text-[var(--new-coral)] lg:block" strokeWidth={1} />
         </div>
 
-        <div className="mt-12 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
+        <div className="mt-12 grid md:grid-cols-2 lg:grid-cols-5">
           {pillarMeta.map((pillar, index) => {
             const info = t.pillars[pillar.key];
             const Icon = pillar.icon;
-            const featured = index === 0;
             return (
               <article
                 key={pillar.key}
-                className={cn(
-                  "group relative overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--card)] p-6 shadow-soft transition-transform duration-300 hover:-translate-y-1",
-                  featured && "md:col-span-2 lg:col-span-1",
-                )}
+                className="group min-h-[280px] border border-e-0 border-[var(--new-border)] p-6 first:border-e md:[&:nth-child(even)]:border-e lg:border-e-0 lg:first:border-e"
               >
-                <div
-                  className="absolute inset-x-0 top-0 h-1 opacity-80"
-                  style={{ backgroundColor: pillar.accent }}
-                  aria-hidden="true"
-                />
-                <div className="mb-5 flex items-center justify-between">
-                  <span
-                    className="inline-flex size-11 items-center justify-center rounded-xl text-[var(--primary-foreground)]"
-                    style={{ backgroundColor: pillar.accent }}
-                  >
-                    <Icon className="size-5" aria-hidden="true" />
-                  </span>
-                  <span className="font-display text-2xl font-bold text-[var(--border-strong)]">
-                    0{index + 1}
-                  </span>
+                <div className="flex items-center justify-between">
+                  <Icon className="size-6 text-[var(--new-violet)]" strokeWidth={1.5} />
+                  <span className="new-display text-3xl text-[var(--new-coral)]">0{index + 1}</span>
                 </div>
-                <p className="text-xs font-bold uppercase tracking-[0.16em] text-[var(--muted-foreground)]">
-                  {info.kicker}
-                </p>
-                <h3 className="mt-1.5 text-lg font-bold">{info.title}</h3>
-                <p className="mt-2.5 text-sm leading-7 text-[var(--muted-foreground)]">
-                  {info.body}
-                </p>
+                <p className="mt-12 text-[10px] font-bold uppercase tracking-[0.18em] text-[var(--new-muted)]">{info.kicker}</p>
+                <h3 className="mt-3 text-xl font-bold text-[var(--new-ink)]">{info.title}</h3>
+                <p className="mt-3 text-sm leading-7 text-[var(--new-muted)]">{info.body}</p>
               </article>
             );
           })}
         </div>
       </section>
 
-      {/* Values band */}
-      <section className="mx-auto max-w-6xl px-4 sm:px-6">
-        <div className="relative overflow-hidden rounded-[2rem] bg-[var(--foreground)] px-6 py-14 text-[var(--background)] sm:px-10 lg:px-14">
-          <div
-            className="pointer-events-none absolute -end-16 -top-16 size-64 rounded-full bg-[var(--art-2)] opacity-25 blur-3xl"
-            aria-hidden="true"
-          />
-          <div className="relative grid gap-10 lg:grid-cols-[0.85fr_1.15fr] lg:items-center">
-            <div>
-              <p className="text-xs font-bold uppercase tracking-[0.2em] opacity-65">
-                {t.eyebrow}
-              </p>
-              <h2 className="mt-3 text-balance font-display text-3xl font-bold leading-tight sm:text-4xl">
-                {t.valuesTitle}
-              </h2>
-              <p className="mt-4 max-w-md leading-8 opacity-70">
-                {t.valuesSubtitle}
-              </p>
-            </div>
-            <div className="grid gap-4 sm:grid-cols-2">
-              {valueMeta.map((value) => {
-                const info = t.values[value.key];
-                const Icon = value.icon;
-                return (
-                  <div
-                    key={value.key}
-                    className="rounded-2xl border border-[var(--background)]/15 bg-[var(--background)]/10 p-5 backdrop-blur-sm"
-                  >
-                    <Icon className="size-5 opacity-80" aria-hidden="true" />
-                    <h3 className="mt-4 font-semibold">{info.title}</h3>
-                    <p className="mt-1.5 text-sm leading-6 opacity-70">
-                      {info.body}
-                    </p>
-                  </div>
-                );
-              })}
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* Journey */}
-      <section className="mx-auto max-w-6xl px-4 py-20 sm:px-6 lg:py-24">
-        <div className="mx-auto max-w-2xl text-center">
-          <h2 className="text-balance font-display text-3xl font-bold tracking-tight sm:text-4xl">
-            {t.journeyTitle}
-          </h2>
-          <p className="mt-4 leading-8 text-[var(--muted-foreground)]">
-            {t.journeySubtitle}
-          </p>
-        </div>
-
-        <ol className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-          {journeyKeys.map((key, index) => {
-            const step = t.journey[key];
-            return (
-              <li
-                key={key}
-                className="relative rounded-2xl border border-[var(--border)] bg-[var(--card)] p-6"
-              >
-                <span className="font-display text-4xl font-bold text-[var(--art-2)]">
-                  {index + 1}
-                </span>
-                <h3 className="mt-3 font-bold">{step.title}</h3>
-                <p className="mt-2 text-sm leading-7 text-[var(--muted-foreground)]">
-                  {step.body}
-                </p>
-              </li>
-            );
-          })}
-        </ol>
-      </section>
-
-      {/* Roadmap */}
-      <section className="border-y border-[var(--border)] bg-[var(--card)]/50">
-        <div className="mx-auto max-w-6xl px-4 py-20 sm:px-6">
-          <div className="flex flex-col justify-between gap-4 md:flex-row md:items-end">
-            <div className="max-w-2xl">
-              <h2 className="text-balance font-display text-3xl font-bold tracking-tight sm:text-4xl">
-                {t.roadmapTitle}
-              </h2>
-              <p className="mt-3 leading-8 text-[var(--muted-foreground)]">
-                {t.roadmapSubtitle}
-              </p>
-            </div>
-            <Compass className="hidden size-10 text-[var(--border-strong)] md:block" aria-hidden="true" />
+      <section className="border-y border-[var(--new-border)] bg-[var(--new-ink)] text-[var(--new-paper)]">
+        <div className="mx-auto grid max-w-[1280px] lg:grid-cols-[0.7fr_1.3fr]">
+          <div className="flex min-h-[380px] flex-col justify-between border-b border-white/15 p-8 sm:p-12 lg:border-b-0 lg:border-e">
+            <p className="text-[10px] font-bold uppercase tracking-[0.22em] text-[var(--new-coral)]">Principles</p>
+            <h2 className="new-display max-w-sm text-balance text-5xl leading-none tracking-[-0.04em]">{t.valuesTitle}</h2>
+            <p className="max-w-sm text-sm leading-7 text-white/65">{t.valuesSubtitle}</p>
           </div>
 
-          <div className="mt-10 grid gap-4 md:grid-cols-2 lg:grid-cols-4">
-            {roadmapKeys.map((key, index) => {
-              const phase = t.roadmap[key];
-              const active = index <= 1;
+          <div className="grid sm:grid-cols-2">
+            {valueMeta.map((value) => {
+              const info = t.values[value.key];
+              const Icon = value.icon;
               return (
-                <article
-                  key={key}
-                  className={cn(
-                    "rounded-2xl border p-5",
-                    active
-                      ? "border-[var(--primary)]/40 bg-[var(--accent-soft)]/40"
-                      : "border-[var(--border)] bg-[var(--card)]",
-                  )}
-                >
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="text-xs font-bold uppercase tracking-[0.14em] text-[var(--muted-foreground)]">
-                      {phase.label}
-                    </span>
-                    <Badge variant={active ? "default" : "secondary"}>
-                      {phase.status}
-                    </Badge>
-                  </div>
-                  <h3 className="mt-3 font-bold">{phase.title}</h3>
-                  <p className="mt-2 text-sm leading-7 text-[var(--muted-foreground)]">
-                    {phase.body}
-                  </p>
+                <article key={value.key} className="group min-h-[190px] border-b border-white/15 p-8 sm:nth-\[odd\]:border-e">
+                  <Icon className="size-5 text-[var(--new-coral)]" strokeWidth={1.5} />
+                  <h3 className="mt-7 font-bold">{info.title}</h3>
+                  <p className="mt-2 text-sm leading-6 text-white/60">{info.body}</p>
                 </article>
               );
             })}
           </div>
-
-          <div className="mt-8 hidden items-center gap-2 sm:flex" aria-hidden="true">
-            {roadmapKeys.map((key, index) => (
-              <span
-                key={key}
-                className={cn(
-                  "h-1.5 flex-1 rounded-full",
-                  index <= 1 ? "bg-[var(--primary)]" : "bg-[var(--border)]",
-                )}
-              />
-            ))}
-          </div>
         </div>
       </section>
 
-      {/* CTA */}
-      <section className="mx-auto max-w-6xl px-4 py-20 sm:px-6">
-        <div className="hero-wash relative overflow-hidden rounded-[2rem] border border-[var(--border)] px-6 py-14 text-center shadow-soft sm:px-12">
-          <div className="bg-paper-grid absolute inset-0 opacity-40" aria-hidden="true" />
-          <div className="relative mx-auto max-w-2xl space-y-5">
-            <span className="inline-flex size-12 items-center justify-center rounded-2xl bg-[var(--primary)] text-[var(--primary-foreground)] shadow-soft">
-              <Sparkles className="size-5" aria-hidden="true" />
-            </span>
-            <h2 className="text-balance font-display text-3xl font-bold sm:text-4xl">
-              {t.ctaTitle}
-            </h2>
-            <p className="text-pretty leading-8 text-[var(--muted-foreground)]">
-              {t.ctaBody}
-            </p>
-            <div className="flex flex-wrap justify-center gap-3 pt-2">
-              <Link
-                href={primaryHref}
-                className={buttonVariants({ size: "lg" })}
-              >
-                <UserPlus className="size-4" aria-hidden="true" />
+      <section className="mx-auto max-w-[1280px] px-4 py-24 sm:px-6 lg:py-32">
+        <div className="text-center">
+          <p className="text-[10px] font-bold uppercase tracking-[0.22em] text-[var(--new-violet)]">The path</p>
+          <h2 className="new-display mt-4 text-balance text-5xl leading-[0.95] tracking-[-0.04em] text-[var(--new-ink)] sm:text-6xl">{t.journeyTitle}</h2>
+        </div>
+
+        <div className="relative mt-16 grid gap-px bg-[var(--new-border)] md:grid-cols-2 lg:grid-cols-4">
+          {["step1", "step2", "step3", "step4"].map((key, index) => {
+            const step = t.journey[key as keyof typeof t.journey];
+            return (
+              <article key={key} className="relative min-h-[250px] bg-[var(--new-paper)] p-7">
+                <span className="new-display text-5xl italic text-[var(--new-coral)]">0{index + 1}</span>
+                {index < 3 ? <span className="absolute end-[-10px] top-10 z-10 hidden size-5 rotate-45 border-b border-e border-[var(--new-border)] bg-[var(--new-paper)] lg:block" /> : null}
+                <h3 className="mt-10 font-bold text-[var(--new-ink)]">{step.title}</h3>
+                <p className="mt-3 text-sm leading-7 text-[var(--new-muted)]">{step.body}</p>
+              </article>
+            );
+          })}
+        </div>
+      </section>
+
+      <section className="border-t border-[var(--new-border)] bg-[var(--new-mint)]">
+        <div className="mx-auto grid max-w-[1280px] px-4 py-20 sm:px-6 lg:grid-cols-[1fr_1fr] lg:px-10">
+          <div className="border-b border-[var(--new-border)] pb-12 lg:border-b-0 lg:border-e lg:pb-0 lg:pe-12">
+            <h2 className="new-display text-balance text-5xl leading-none tracking-[-0.04em] text-[var(--new-ink)] sm:text-6xl">{t.ctaTitle}</h2>
+          </div>
+          <div className="pt-12 lg:ps-12 lg:pt-0">
+            <p className="max-w-lg text-pretty text-base leading-8 text-[var(--new-muted)]">{t.ctaBody}</p>
+            <div className="mt-8 flex flex-wrap gap-3">
+              <Link href={primaryHref} className={buttonVariants({ size: "lg" }) + " new-primary"}>
+                <UserPlus className="size-4" />
                 {session.user && session.profile ? dict.nav.profile : t.ctaButton}
               </Link>
-              <Link
-                href={secondaryHref}
-                className={buttonVariants({ variant: "outline", size: "lg" })}
-              >
+              <Link href={secondaryHref} className={buttonVariants({ variant: "outline", size: "lg" }) + " new-secondary"}>
                 {session.user ? dict.nav.settings : t.ctaSecondary}
-                <ForwardIcon className="size-4" aria-hidden="true" />
+                <ForwardIcon className="size-4" />
               </Link>
             </div>
           </div>

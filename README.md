@@ -4,7 +4,7 @@
 An independent, open-source digital community for art students, graduates and artists.
 
 - **الوثيقة المرجعية الكاملة:** [`docs/PRODUCT_SPEC.md`](docs/PRODUCT_SPEC.md) (التأسيس + PRD + التصميم التقني + خطة التنفيذ)
-- **الحالة الحالية:** المرحلة صفر (التأسيس) + المرحلة الأولى (Core Foundation) + المرحلة الثانية (Profiles & Portfolio) + المرحلة الثالثة (Community) + المرحلة الرابعة (Launch Preparation) — انظر [ما تم تنفيذه](#ما-تم-تنفيذه-حتى-الآن)
+- **الحالة الحالية:** المرحلة صفر (التأسيس) + المرحلة الأولى (Core Foundation) + المرحلة الثانية (Profiles & Portfolio) + المرحلة الثالثة (Community) + المرحلة الرابعة (Launch Preparation) + المرحلة الخامسة (Community Growth: التحديات والنقد الفني والإنجازات والمعارض الرقمية وسفراء الأقسام) + المرحلة السادسة (Learning Hub · Marketplace · Collaboration · Events · Art Games) — انظر [ما تم تنفيذه](#ما-تم-تنفيذه-حتى-الآن)
 
 ---
 
@@ -14,8 +14,12 @@ An independent, open-source digital community for art students, graduates and ar
 
 - بناء **ملف شخصي ومعرض أعمال دائم** قابل للمشاركة.
 - اختيار **العضوية** (طالب، خريج، فنان، معلّم، مؤسسة) وربط الجامعة والكلية والقسم، مع مسار **توثيق للطلاب**.
-- المشاركة في **مجتمع** منشورات وتعليقات وتفاعلات ومتابعة وبحث (منفّذ في المرحلة الثالثة) إضافة إلى نقد فني وتحديات لاحقًا.
-- التعلم والتعاون والوصول إلى الفرص (مراحل لاحقة).
+- المشاركة في **مجتمع** منشورات وتعليقات وتفاعلات ومتابعة وبحث (المرحلة الثالثة) إضافة إلى تحديات ونقد فني وإنجازات (المرحلة الخامسة).
+- استكشاف **معارض رقمية منسّقة** وإبراز **سفراء الأقسام** (المرحلة الخامسة).
+- **التعلّم** عبر مسارات ودروس وموارد وحفظ الدروس وتقييمها (المرحلة السادسة).
+- **سوق الأعمال والخدمات** بنماذج منتجات واستفسارات مباشرة من البائع (بدون مدفوعات أو طلبات في الإصدار الأول) (المرحلة السادسة).
+- **التعاون على المشاريع** بالتقديم والمراجعة والعضوية، و**الفعاليات** بالتسجيل والحضور (المرحلة السادسة).
+- **ألعاب فنية** (Color Master · Composition Challenge · Shape Puzzle · Art Quiz) مع نتائج ولوحة صدارة وإنجازات (المرحلة السادسة).
 
 ### المبادئ الأساسية
 
@@ -35,7 +39,7 @@ An independent, open-source digital community for art students, graduates and ar
 | المكونات | حزمة `@midad/ui` مشتركة + أنماط design tokens في `globals.css` |
 | الخلفية | Next.js Server Actions · Route Handlers |
 | البيانات والمصادقة | Supabase · PostgreSQL · Supabase Auth · Row Level Security |
-| التخزين | Supabase Storage (bucket `avatars` عام، و`artworks` و`posts` خاصان بسياسات لكل مستخدم وروابط موقعة) + Sharp لإعادة ترميز الصور |
+| التخزين | Supabase Storage (bucket `avatars` عام، و`artworks` و`posts` و`learning` و`products` و`events` خاصة بسياسات لكل مستخدم وروابط موقعة) + Sharp لإعادة ترميز الصور |
 | الترجمة | العربية (RTL) والإنجليزية (LTR) عبر ملفات `messages/ar.json` و `messages/en.json` |
 | الجودة | ESLint · TypeScript strict · GitHub Actions CI |
 
@@ -98,10 +102,19 @@ npm install
 5. `supabase/migrations/0005_artwork_storage.sql`
 6. `supabase/migrations/0006_community_schema.sql`
 7. `supabase/migrations/0007_community_storage.sql`
-8. `supabase/seed.sql`
+8. `supabase/migrations/0008_challenges_critique_schema.sql`
+9. `supabase/migrations/0009_exhibitions_ambassadors_schema.sql`
+10. `supabase/migrations/0010_learning_schema.sql`
+11. `supabase/migrations/0011_learning_storage.sql`
+12. `supabase/migrations/0012_marketplace_schema.sql`
+13. `supabase/migrations/0013_marketplace_storage.sql`
+14. `supabase/migrations/0014_collaboration_schema.sql`
+15. `supabase/migrations/0015_events_games_schema.sql`
+16. `supabase/migrations/0016_events_storage.sql`
+17. `supabase/seed.sql`
 
 أو نفّذ الملف المجمّع `supabase/apply_all.sql` مرة واحدة في SQL Editor على مشروع جديد.
-إذا كنت طبّقت المرحلة الأولى سابقًا، نفّذ `supabase/apply_phase2.sql` (يضم الترحيلين 0004 و0005)، ثم `supabase/apply_phase3.sql` (يضم الترحيلين 0006 و0007).
+إذا كنت طبّقت المرحلة الأولى سابقًا، نفّذ `supabase/apply_phase2.sql` (يضم الترحيلين 0004 و0005)، ثم `supabase/apply_phase3.sql` (يضم الترحيلين 0006 و0007)، ثم `supabase/apply_phase5.sql` (يضم الترحيلين 0008 و0009)، ثم `supabase/apply_phase6.sql` (يضم الترحيلات 0010–0016).
 
 أو باستخدام Supabase CLI:
 
@@ -238,10 +251,33 @@ on conflict do nothing;
 - [x] أدلة وسكربتات تشغيل: [`docs/OPERATIONS.md`](docs/OPERATIONS.md) (النسخ الاحتياطي/الاستعادة، المراقبة، الاستجابة للحوادث)، [`docs/LAUNCH_CHECKLIST.md`](docs/LAUNCH_CHECKLIST.md)، و`scripts/{backup,restore,smoke-test}.sh`.
 - [ ] البنود اليدوية قبل الإطلاق العام: تطبيق الترحيلات على Supabase الحقيقي، اختبار التسجيل العام والرفع والإشراف، النسخ الاحتياطي والاستعادة الفعليين، اختبار الهواتف، المراجعة القانونية — تتبّعها في [`docs/LAUNCH_CHECKLIST.md`](docs/LAUNCH_CHECKLIST.md).
 
+### المرحلة الخامسة — Community Growth
+
+- [x] قاعدة بيانات التحديات: التحديات، المشاركات، التصويت المحدود، النتائج المسجلة، الإنجازات، وطلبات النقد الفني والملاحظات المنظمة، مع RLS كامل ودوال `SECURITY DEFINER` وRPCs للقراءة والتفاعل والإدارة.
+- [x] صفحات التحديات `/{locale}/challenges` و`/{locale}/challenges/new` و`/{locale}/challenges/[id]` و`/{locale}/challenges/[id]/edit`: إنشاء وإدارة التحديات للمشرفين ضمن النطاق، التقديم بسحب/إعادة تقديم، التصويت المحدود بمنع التصويت الذاتي، وإغلاق التحدي وتسجيل الفائزين.
+- [x] النقد الفني المنظم على صفحة العمل: فتح طلب نقد وإغلاقه، إضافة نقد محور، تمييز النقد المفيد، حذف النقد من الكاتب أو المشرف.
+- [x] شارات الإنجازات في الملف الشخصي عبر `get_user_achievements` (أول مشاركة، مشارك، فائز، نقد مفيد، أول عمل، عمل ضمن معرض).
+- [x] المعارض الرقمية `/{locale}/exhibitions` و`/{locale}/exhibitions/new` و`/{locale}/exhibitions/[id]` و`/{locale}/exhibitions/[id]/edit`: تنسيق المشرفين ضمن نطاق الجامعة أو عالميًا، إضافة أعمال عامة فقط، أغلفة بصور موقعة، ودورة حياة مسودة → منشور → مؤرشف → منشور.
+- [x] سفراء الأقسام `/{locale}/ambassadors`: دليل عام، تعيين وإلغاء تكليف للمشرفين ضمن نطاق القسم، إلغاء ناعم دون حذف السجل، وعرض شارة السفير وتفاصيل التكليف في الملف الشخصي.
+- [x] تحديث الروابط في الترويسة والتذييل و`sitemap.xml`، وتوسيع أهداف البلاغات، وتصدير البيانات وحذف الحساب ليشملا بيانات المرحلة الخامسة.
+
+### المرحلة السادسة — Learning Hub · Marketplace · Collaboration · Events · Art Games
+
+- [x] قاعدة بيانات مركز التعلّم: مسارات التعلّم والدورات والدروس والموارد، الحفظ والتقدّم والتقييمات، مع RLS كامل ودوال `SECURITY DEFINER` وRPCs للقراءة والحفظ والتقدّم والتقييم.
+- [x] صفحات التعلّم `/{locale}/learning` و`/{locale}/learning/saved` وإنشاء/تعديل المسارات والدورات والدروس: صلاحيات التأليف للمعلّمين والمشرفين، موارد PDF/صور في bucket خاص `learning` بروابط موقعة، متابعة الإكمال والتقييم، وشارة `learning_contributor`.
+- [x] قاعدة بيانات السوق: المنتجات وصورها واستفسارات المشترين (بدون مدفوعات أو طلبات في الإصدار الأول)، وأنواع المنتجات وحالات النشر/النفاد/الأرشفة، وbucket خاص `products`، وربط البلاغات بالمنتجات وأرشفتها عبر `review_report`.
+- [x] صفحات السوق `/{locale}/marketplace` و`/{locale}/marketplace/new` و`/{locale}/marketplace/[id]` وتعديلها وواجهة البائع `/{locale}/marketplace/seller/[username]`: نشر المنتجات وإدارتها، إرسال استفسار للبائع دون كشف بيانات خاصة، والإبلاغ عن المنتجات.
+- [x] قاعدة بيانات التعاون: المشاريع والمهارات المطلوبة والطلبات والأعضاء، مع RPCs `apply_to_project` و`review_project_application`، ونظام الحالات (مسودة/مفتوح/قيد التنفيذ/مكتمل/ملغى)، ومنح `active_member`.
+- [x] صفحات التعاون `/{locale}/collaboration` و`/{locale}/collaboration/new` و`/{locale}/collaboration/[id]` وتعديلها: إنشاء المشاريع، التقديم للانضمام، مراجعة الطلبات وقبولها حتى سعة الأعضاء.
+- [x] قاعدة بيانات الفعاليات: الفعاليات ووسائطها وتسجيلات الحضور مع السعة والتحقق من وقت البدء، وbucket خاص `events`، ومنح `event_organizer` و`active_member`.
+- [x] صفحات الفعاليات `/{locale}/events` و`/{locale}/events/new` و`/{locale}/events/[id]` وتعديلها: نشر الفعاليات، رفع الوسائط، التسجيل وإلغاء التسجيل، وعرض الحضور للمنظمين.
+- [x] الألعاب الفنية الأربع: Color Master وComposition Challenge وShape Puzzle وArt Quiz عبر `/{locale}/games` و`/{locale}/games/[gameKey]`، مع تسجيل النتائج عبر `record_game_score` (0–1000 لكل جولة، حد أقصى 1000)، ولوحة صدارة عامة وخاصة باحترام خصوصية الملفات الشخصية، وإنجازات `game_player` و`game_master`.
+- [x] تحديث الترويسة والتذييل و`sitemap.xml` وروابط التنقّل، وتوسيع تصدير البيانات وحذف الحساب وتنظيف التخزين ليشمل `learning` و`products` و`events` وبيانات المرحلة السادسة.
+
 ### الخطوة التالية
 
 - **قبل الإطلاق العام:** إكمال البوابات اليدوية في [`docs/LAUNCH_CHECKLIST.md`](docs/LAUNCH_CHECKLIST.md) على بيئتي staging والإنتاج (القواعد والصلاحيات، النسخ الاحتياطي والاستعادة، اختبار الهواتف، المراجعة القانونية).
-- **بعد الإطلاق:** المرحلة الخامسة (Community Growth) عند الطلب؛ وحدات التحديات والتعلم والسوق تبقى معاينات فقط حتى تلك المرحلة.
+- **بعد الإطلاق:** أي توسعات مستقبلية (مثل مدفوعات السوق أو الطلبات) تتطلب قرارًا صريحًا وتصميمًا منفصلًا قبل التنفيذ.
 
 انظر [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) و [docs/DATABASE.md](docs/DATABASE.md) و [docs/OPERATIONS.md](docs/OPERATIONS.md) للتفاصيل.
 

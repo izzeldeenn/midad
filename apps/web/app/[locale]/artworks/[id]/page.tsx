@@ -25,6 +25,11 @@ import { getDictionary } from "@/lib/i18n/get-dictionary";
 import { getSession } from "@/lib/session";
 import { createClient } from "@/lib/supabase/server";
 import { getSignedMediaUrls } from "@/lib/storage";
+import {
+  fetchArtworkCritiques,
+  fetchCritiqueRequest,
+} from "@/lib/critique";
+import { CritiqueSection } from "@/components/critique/critique-section";
 import { Avatar } from "@/components/ui/avatar";
 import { CopyLinkButton } from "@/components/ui/copy-link-button";
 import { SetupNotice } from "@/components/ui/setup-notice";
@@ -152,6 +157,10 @@ export default async function ArtworkDetailPage({
   const tags = Array.isArray(row.tags) ? row.tags : [];
   const categoryName =
     locale === "ar" ? row.category_name_ar : row.category_name_en;
+  const [critiqueRequest, critiques] = await Promise.all([
+    fetchCritiqueRequest(session.supabase, row.id),
+    fetchArtworkCritiques(session.supabase, row.id),
+  ]);
 
   return (
     <div className="mx-auto max-w-5xl px-4 py-10 sm:px-6 lg:py-14">
@@ -341,6 +350,30 @@ export default async function ArtworkDetailPage({
             </CardContent>
           </Card>
         </aside>
+      </div>
+
+      <div className="mt-6">
+        <CritiqueSection
+          key={critiqueRequest?.id ?? "no-request"}
+          locale={locale}
+          dict={dict}
+          artworkId={row.id}
+          isOwner={isOwner}
+          signedIn={Boolean(session.user)}
+          viewer={
+            session.user && session.profile
+              ? {
+                  id: session.user.id,
+                  username: session.profile.username,
+                  displayName: session.profile.display_name,
+                  avatarUrl: session.profile.avatar_url,
+                }
+              : null
+          }
+          loginNext={`/${locale}/artworks/${row.id}`}
+          initialRequest={critiqueRequest}
+          initialCritiques={critiques}
+        />
       </div>
     </div>
   );

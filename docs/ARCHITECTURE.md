@@ -29,7 +29,7 @@ apps/web/modules/*/actions.ts  (Server Actions)
 Supabase
    ├── Auth (email/password, confirm, recovery)
    ├── PostgreSQL + RLS + SECURITY DEFINER RPCs
-   └── Storage (avatars public bucket, artworks & posts private buckets, per-user folder policies)
+   └── Storage (avatars public bucket, artworks/posts/learning/products/events private buckets, per-user folder policies)
 ```
 
 ## 2. Monorepo layout
@@ -88,9 +88,28 @@ apps/web/app/
     ├── terms/page.tsx              # Localized terms of use
     ├── copyright/page.tsx          # Localized copyright/content policy
     ├── safety/page.tsx             # Localized safety & abuse-reporting policy
-    ├── challenges/page.tsx         # Phase 5 preview
-    ├── learning/page.tsx           # Phase 6 preview
-    └── marketplace/page.tsx        # Phase 6 preview
+    ├── challenges/                 # Challenges list, detail, create/edit (Phase 5)
+    ├── exhibitions/                # Digital exhibitions list, detail, create/edit (Phase 5)
+    ├── ambassadors/page.tsx        # Department ambassador directory & management (Phase 5)
+    ├── learning/                   # Learning Hub: paths, courses, lessons, saved (Phase 6)
+    │   ├── page.tsx                # Browse paths & courses
+    │   ├── saved/page.tsx          # Protected: saved lessons
+    │   ├── paths/{new,[id],[id]/edit}/page.tsx
+    │   ├── courses/{new,[id],[id]/edit}/page.tsx
+    │   └── lessons/{new,[id],[id]/edit}/page.tsx
+    ├── marketplace/                # Marketplace: browse, detail, create/edit, seller storefront (Phase 6)
+    │   ├── page.tsx
+    │   ├── new/page.tsx
+    │   ├── [id]/page.tsx           # Detail, inquiry, report, media
+    │   ├── [id]/edit/page.tsx
+    │   └── seller/[username]/page.tsx
+    ├── collaboration/              # Collaboration projects: list, detail, create/edit (Phase 6)
+    │   └── {page.tsx,new/page.tsx,[id]/page.tsx,[id]/edit/page.tsx}
+    ├── events/                     # Community events: list, detail, create/edit (Phase 6)
+    │   └── {page.tsx,new/page.tsx,[id]/page.tsx,[id]/edit/page.tsx}
+    └── games/                      # Art games hub + playable game pages (Phase 6)
+        ├── page.tsx                # Games list, personal bests, leaderboard preview
+        └── [gameKey]/page.tsx      # Game player, save score, leaderboard
 ```
 
 ### Module boundaries
@@ -104,10 +123,19 @@ apps/web/app/
 | Account | `modules/account/actions.ts` | permanent account deletion via service role + storage cleanup |
 | Community | `modules/community/actions.ts` | posts CRUD, post image processing/upload, comments, reaction/bookmark/follow toggles, reports |
 | Administration | `modules/admin/actions.ts` | verification review RPC, report moderation RPC |
+| Challenges | `modules/challenges/actions.ts` | challenge CRUD/status, submissions, bounded votes |
+| Critique | `modules/critique/actions.ts` | critique requests, critiques, helpful marks, deletions |
+| Exhibitions | `modules/exhibitions/actions.ts` | exhibition CRUD/status, artwork curation |
+| Ambassadors | `modules/ambassadors/actions.ts` | department ambassador appointment and deactivation |
+| Learning | `modules/learning/actions.ts` | learning paths/courses/lessons/resources CRUD, lesson bookmark/completion/rating, resource uploads |
+| Marketplace | `modules/marketplace/actions.ts` | product CRUD/status, image processing/upload/removal, buyer inquiries |
+| Collaboration | `modules/collaboration/actions.ts` | project CRUD with skills, applications, owner/moderator review |
+| Events | `modules/events/actions.ts` | event CRUD/status, media upload/removal, registration/cancellation |
+| Games | `modules/games/actions.ts` | save validated art-game scores and trigger achievements/leaderboard updates |
 
 Cross-cutting security helpers live in `lib/security.ts` (safe internal redirect validation, CSP builder), `lib/rate-limit.ts` (in-memory fixed-window limiter), `lib/logger.ts` (redacted JSON events), `lib/policies.ts` (policy metadata), and `lib/supabase/proxy.ts` (session refresh + nonce/CSP request header propagation). Policy pages share `components/layout/policy-page.tsx`.
 
-Artwork UI lives in `components/artworks` (`ArtworkForm`, `PortfolioGallery`, `ArtworkViewer`, `DeleteArtworkButton`); image validation, re-encoding and signed URL helpers live in `lib/storage.ts`. Community UI lives in `components/community` (`PostCard`, `PostActions`, `PostForm`, `CommentSection`, `FollowButton`, `ReportForm`, `PaginationNav`, `DeletePostButton`) with server-side read helpers and hydration in `lib/community.ts`. Future modules (`challenges`, `learning`, `marketplace`, etc.) follow the same pattern: UI in `components/<module>`, server actions in `modules/<module>`, data types in `packages/database`, schema in sequential migrations.
+Artwork UI lives in `components/artworks` (`ArtworkForm`, `PortfolioGallery`, `ArtworkViewer`, `DeleteArtworkButton`); image validation, re-encoding and signed URL helpers live in `lib/storage.ts`. Community UI lives in `components/community` (`PostCard`, `PostActions`, `PostForm`, `CommentSection`, `FollowButton`, `ReportForm`, `PaginationNav`, `DeletePostButton`) with server-side read helpers and hydration in `lib/community.ts`. Phase 5 modules live in `components/challenges`, `components/critique`, `components/exhibitions` and `components/ambassadors` with server-side read helpers in `lib/challenges.ts`, `lib/critique.ts`, `lib/exhibitions.ts` and `lib/ambassadors.ts`. Phase 6 modules live in `components/learning`, `components/marketplace`, `components/collaboration`, `components/events` and `components/games` with server-side read helpers in `lib/learning.ts` (+ `lib/learning-auth.ts`), `lib/marketplace.ts`, `lib/collaboration.ts`, `lib/events.ts` and `lib/games.ts`.
 
 ## 4. Internationalisation
 
@@ -151,6 +179,8 @@ Artwork UI lives in `components/artworks` (`ArtworkForm`, `PortfolioGallery`, `A
 - Community content: feed/detail/search reads go through SECURITY DEFINER RPCs (`get_feed_posts`, `get_post_detail`, `get_post_comments`, `search_public_profiles`, `search_artworks`). Private posts are visible only to their owner; unlisted posts are hidden from feeds and reachable via direct link (or bookmarks) only when the author profile is public. Post images are served from the private `posts` bucket via short-lived signed URLs.
 - Interactions (reactions, bookmarks, follows) go through `toggle_post_reaction`, `toggle_post_bookmark` and `toggle_follow` RPCs; client components update their local state optimistically/after the server response without a full page reload. Feeds and bookmarks use bounded server-side pagination (`POST_FEED_PAGE_SIZE = 8`, RPC caps at 30 rows per call).
 - Reporting writes to `reports` (one open report per reporter/target); moderators review them in `/admin` through `get_moderation_reports` and `review_report`, which records `moderation_actions` and `audit_logs`.
+- Phase 6 content follows the same model: learning paths/courses/lessons/resources, products, collaboration projects and events are read through SECURITY DEFINER RPCs so drafts and non-published rows stay hidden. Learning resources, product images and event images live in private `learning`, `products` and `events` buckets (`{user_id}/{entity_id}/{uuid}.{ext}`) served via short-lived signed URLs; uploads are folder-restricted to their owner's path and re-encoded where they are images.
+- Learning progress, bookmarks and ratings belong to the learner; product inquiries are visible only to buyer, seller and moderators; project applications only to owner, applicant and moderators; event registrations only to registrants, event owner and moderators. Game scores are written only through `record_game_score` (validated game key, score 0–1000) and the public leaderboard via `get_game_leaderboard` hides private-profile players from others while still showing a player their own row.
 
 ## 7. Design system
 
@@ -171,7 +201,7 @@ Artwork UI lives in `components/artworks` (`ArtworkForm`, `PortfolioGallery`, `A
 
 ## 9. Known limitations / next steps
 
-- Challenges, learning and marketplace are not implemented yet (Phase 5/6); they render coming-soon previews. The community feed, search, bookmarks and moderation tools are implemented in Phase 3.
+- Phase 6 covers learning, marketplace, collaboration, events and art games. Marketplace v1 intentionally has no payments, orders, shipping or escrow; buyers contact sellers by inquiry only. Learning content supports PDF/image resources and external links; event registration checks capacity and start time. Remaining advanced capabilities (payments/orders, richer game content, realtime/offline) are future work.
 - Uploaded artwork and post images are re-encoded as WebP (artworks capped at 2560px, posts at 2048px; no separate thumbnail variants yet; browsers size the originals).
 - Verification uploads (`proof_url`) are schema-ready but no file upload UI yet; method is manual/student card with reviewer confirmation.
 - Email change flow and service worker offline support are not implemented yet.

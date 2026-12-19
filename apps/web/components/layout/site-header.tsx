@@ -15,6 +15,7 @@ import type { SessionContext } from "@/lib/session";
 import { signOutAction } from "@/modules/auth/actions";
 import { BrandLink } from "@/components/brand";
 import { LocaleSwitcher } from "@/components/layout/locale-switcher";
+import { PriorityNav } from "@/components/layout/priority-nav";
 import { ThemeToggle } from "@/components/layout/theme-toggle";
 import { Avatar } from "@/components/ui/avatar";
 
@@ -31,8 +32,13 @@ export function SiteHeader({
     { href: `/${locale}`, label: dict.nav.home },
     { href: `/${locale}/feed`, label: dict.nav.feed },
     { href: `/${locale}/challenges`, label: dict.nav.challenges },
+    { href: `/${locale}/exhibitions`, label: dict.nav.exhibitions },
+    { href: `/${locale}/ambassadors`, label: dict.nav.ambassadors },
     { href: `/${locale}/learning`, label: dict.nav.learning },
     { href: `/${locale}/marketplace`, label: dict.nav.marketplace },
+    { href: `/${locale}/collaboration`, label: dict.nav.collaboration },
+    { href: `/${locale}/events`, label: dict.nav.events },
+    { href: `/${locale}/games`, label: dict.nav.games },
   ];
 
   const isStaff = session.roles.some((role) =>
@@ -49,29 +55,26 @@ export function SiteHeader({
       <div className="mx-auto flex h-16 max-w-6xl items-center gap-3 px-4 sm:px-6">
         <BrandLink locale={locale} dict={dict} />
 
-        <nav
-          className="mx-auto hidden items-center gap-1 lg:flex"
-          aria-label={dict.nav.menu}
-        >
-          {navItems.map((item) => (
-            <Link
-              key={item.href}
-              href={item.href}
-              className="rounded-lg px-3 py-2 text-sm font-medium text-[var(--muted-foreground)] transition-colors hover:bg-[var(--muted)] hover:text-[var(--foreground)]"
-            >
-              {item.label}
-            </Link>
-          ))}
-          {session.user && isStaff ? (
-            <Link
-              href={`/${locale}/admin`}
-              className="inline-flex items-center gap-1.5 rounded-lg px-3 py-2 text-sm font-medium text-[var(--muted-foreground)] transition-colors hover:bg-[var(--muted)] hover:text-[var(--foreground)]"
-            >
-              <Shield className="size-3.5" aria-hidden="true" />
-              {dict.nav.admin}
-            </Link>
-          ) : null}
-        </nav>
+        <PriorityNav
+          items={[
+            ...navItems,
+            ...(session.user && isStaff
+              ? [
+                  {
+                    href: `/${locale}/admin`,
+                    label: (
+                      <>
+                        <Shield className="size-3.5" aria-hidden="true" />
+                        {dict.nav.admin}
+                      </>
+                    ),
+                  },
+                ]
+              : []),
+          ]}
+          moreLabel={dict.nav.more}
+          menuLabel={dict.nav.menu}
+        />
 
         <div className="ms-auto flex items-center gap-1.5 lg:ms-0">
           <Link

@@ -15,8 +15,8 @@ export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#f7f1e7" },
-    { media: "(prefers-color-scheme: dark)", color: "#15110e" },
+    { media: "(prefers-color-scheme: light)", color: "#f7f8fb" },
+    { media: "(prefers-color-scheme: dark)", color: "#0d111a" },
   ],
 };
 
@@ -40,7 +40,11 @@ export async function generateMetadata({
     description: dict.meta.description,
     applicationName: `${dict.brand.name} ${dict.brand.latin}`,
     icons: {
-      icon: [{ url: "/icon.svg", type: "image/svg+xml" }],
+      icon: [
+        { url: "/favicon.ico", type: "image/x-icon", sizes: "32x32" },
+        { url: "/icon.svg", type: "image/svg+xml", sizes: "any" },
+      ],
+      apple: [{ url: "/icon.svg", type: "image/svg+xml", sizes: "180x180" }],
     },
     openGraph: {
       type: "website",
