@@ -91,6 +91,8 @@ npm install
 3. `supabase/migrations/0003_storage.sql`
 4. `supabase/seed.sql`
 
+أو نفّذ الملف المجمّع `supabase/apply_all.sql` مرة واحدة في SQL Editor على مشروع جديد.
+
 أو باستخدام Supabase CLI:
 
 ```bash
