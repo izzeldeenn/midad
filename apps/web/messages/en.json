@@ -69,6 +69,7 @@
     "communityCta": "Explore the community",
     "visualCode": "Open code",
     "visualArt": "Real art",
+    "publicDomain": "Public domain · The Met",
     "whyTitle": "A community that gives code meaning",
     "whySubtitle": "Every feature in MIDĀD serves a real artist: a profile to show, work to critique and a community to grow with.",
     "why": {
@@ -119,9 +120,6 @@
         "body": "Clear product specs, test tooling and conversations that turn community needs into tasks."
       }
     },
-    "galleryTitle": "The work is the point",
-    "gallerySubtitle": "Every code improvement should make an artwork clearer and more present.",
-    "galleryEmpty": "Community artwork will appear here once the database is connected.",
     "stepsTitle": "How to start",
     "stepsSubtitle": "Three steps from an idea to a reviewed contribution.",
     "steps": {
@@ -1656,7 +1654,7 @@
   },
   "exhibitions": {
     "title": "Digital exhibitions",
-    "subtitle": "Curated shows bringing selected works from the MIDĀD community into one digital gallery.",
+    "subtitle": "An open digital gallery showcasing works by artists and users in the MIDĀD community.",
     "createButton": "Create exhibition",
     "status": {
       "all": "All",
@@ -1682,6 +1680,14 @@
     "notManagerTitle": "Exhibition management is for moderators",
     "notManagerBody": "Only moderators and administrators can create and curate exhibitions.",
     "backToList": "Back to exhibitions",
+    "galleryEmptyTitle": "No artworks yet",
+    "galleryEmptyBody": "Artworks added by artists and users will appear here.",
+    "previousPage": "Previous",
+    "nextPage": "Next",
+    "paginationLabel": "Browse gallery artworks",
+    "communityArtworksTitle": "Artworks by artists and users",
+    "communityArtworksSubtitle": "The latest works added by artists and users in the MIDĀD community.",
+    "communityArtworksEmpty": "No public artworks have been added by artists or users yet.",
     "form": {
       "createTitle": "New digital exhibition",
       "createSubtitle": "The exhibition starts as a draft. Add artworks and publish it from its detail page.",

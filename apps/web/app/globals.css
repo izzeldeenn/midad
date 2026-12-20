@@ -61,6 +61,10 @@
   --new-violet: #5d4c91;
   --new-coral: #e36f61;
   --new-mint: #b9d8cb;
+
+  --dev-frame-a: #242c50;
+  --dev-frame-b: #5d4c91;
+  --dev-frame-c: #b9b5a7;
 }
 
 html[data-theme="dark"] {
@@ -112,6 +116,10 @@ html[data-theme="dark"] {
   --new-violet: #b7aad9;
   --new-coral: #ed9a8f;
   --new-mint: #91b9a8;
+
+  --dev-frame-a: #3a3f5e;
+  --dev-frame-b: #8f86b8;
+  --dev-frame-c: #4c5069;
 }
 
 html[data-theme="light"] {
@@ -171,6 +179,10 @@ html[data-theme="light"] {
   --new-violet: #b7aad9;
   --new-coral: #ed9a8f;
   --new-mint: #91b9a8;
+
+  --dev-frame-a: #3a3f5e;
+  --dev-frame-b: #8f86b8;
+  --dev-frame-c: #4c5069;
 }
 
 @layer base {

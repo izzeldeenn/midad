@@ -51,7 +51,14 @@ export function buildContentSecurityPolicy(options: {
   if (supabaseWsOrigin) connectSources.push(supabaseWsOrigin);
   if (isDev) connectSources.push("ws:", "wss:");
 
-  const imgSources = ["'self'", "data:", "blob:", "https://*.supabase.co"];
+  const imgSources = [
+    "'self'",
+    "data:",
+    "blob:",
+    "https://*.supabase.co",
+    // Public-domain (CC0) oil paintings from The Met Open Access, used on /developers.
+    "https://images.metmuseum.org",
+  ];
   if (supabaseOrigin) imgSources.push(supabaseOrigin);
 
   const directives = [

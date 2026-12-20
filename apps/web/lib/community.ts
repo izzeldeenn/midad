@@ -325,11 +325,12 @@ export async function searchArtworks(
   supabase: SupabaseClient,
   query: string,
   limit = 12,
+  offset = 0,
 ): Promise<SearchArtworkRow[]> {
   const { data, error } = await supabase.rpc("search_artworks", {
     p_query: query,
     p_limit: limit,
-    p_offset: 0,
+    p_offset: offset,
   });
   if (error || !Array.isArray(data)) return [];
   return data as unknown as SearchArtworkRow[];
