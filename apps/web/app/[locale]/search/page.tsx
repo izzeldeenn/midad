@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
-import { Image as ImageIcon, Search as SearchIcon } from "lucide-react";
+import { Search as SearchIcon } from "lucide-react";
 import {
   Card,
   CardContent,
@@ -24,6 +24,7 @@ import {
 import { Avatar } from "@/components/ui/avatar";
 import { SetupNotice } from "@/components/ui/setup-notice";
 import { PostCard } from "@/components/community/post-card";
+import { ArtworkTile } from "@/components/artworks/artwork-tile";
 
 export async function generateMetadata({
   params,
@@ -198,8 +199,8 @@ export default async function SearchPage({
                 {t.noArtworks}
               </p>
             ) : (
-              <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-                {artworks.map((artwork) => {
+              <div className="columns-1 gap-4 sm:columns-2 lg:columns-3">
+                {artworks.map((artwork, index) => {
                   const coverUrl = artwork.cover_path
                     ? (artworkUrls[artwork.cover_path] ?? null)
                     : null;
@@ -207,38 +208,21 @@ export default async function SearchPage({
                     locale === "ar"
                       ? (artwork.category_name_ar ?? artwork.category_slug)
                       : (artwork.category_name_en ?? artwork.category_slug);
+                  const meta = [artwork.year, artwork.materials]
+                    .filter(Boolean)
+                    .join(" · ");
                   return (
-                    <Link
-                      key={artwork.id}
-                      href={`/${locale}/artworks/${artwork.id}`}
-                      className="group overflow-hidden rounded-xl border border-[var(--border)] bg-[var(--card)] transition-shadow hover:shadow-md"
-                    >
-                      <div className="flex aspect-[4/3] items-center justify-center bg-[var(--muted)]">
-                        {coverUrl ? (
-                          <img
-                            decoding="async"
-                            src={coverUrl}
-                            alt={artwork.title}
-                            loading="lazy"
-                            className="size-full object-cover"
-                          />
-                        ) : (
-                          <ImageIcon
-                            className="size-7 text-[var(--muted-foreground)]"
-                            aria-hidden="true"
-                          />
-                        )}
-                      </div>
-                      <div className="space-y-1 p-3">
-                        <p className="truncate text-sm font-semibold">
-                          {artwork.title}
-                        </p>
-                        <p className="truncate text-xs text-[var(--muted-foreground)]">
-                          {artwork.author_display_name}
-                          {categoryName ? ` · ${categoryName}` : ""}
-                        </p>
-                      </div>
-                    </Link>
+                    <div key={artwork.id} className="mb-4 break-inside-avoid">
+                      <ArtworkTile
+                        href={`/${locale}/artworks/${artwork.id}`}
+                        title={artwork.title}
+                        coverUrl={coverUrl}
+                        authorName={artwork.author_display_name}
+                        categoryName={categoryName}
+                        meta={meta || null}
+                        index={index}
+                      />
+                    </div>
                   );
                 })}
               </div>

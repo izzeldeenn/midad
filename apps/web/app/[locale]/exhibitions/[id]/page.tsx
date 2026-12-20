@@ -34,8 +34,8 @@ import {
   fetchExhibitionDetail,
 } from "@/lib/exhibitions";
 import { getSignedMediaUrls } from "@/lib/storage";
-import { Avatar } from "@/components/ui/avatar";
 import { SetupNotice } from "@/components/ui/setup-notice";
+import { ArtworkTile } from "@/components/artworks/artwork-tile";
 import { ExhibitionManagePanel } from "@/components/exhibitions/exhibition-manage-panel";
 import {
   AddExhibitionArtworkForm,
@@ -350,8 +350,8 @@ export default async function ExhibitionDetailPage({
             </CardContent>
           </Card>
         ) : (
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {artworks.map((artwork) => {
+          <div className="columns-1 gap-4 sm:columns-2 lg:columns-3">
+            {artworks.map((artwork, index) => {
               const artworkUrl = artwork.coverPath
                 ? (signedUrls[artwork.coverPath] ?? null)
                 : null;
@@ -360,53 +360,20 @@ export default async function ExhibitionDetailPage({
                   ? artwork.categoryNameAr
                   : artwork.categoryNameEn;
               return (
-                <Card key={artwork.id} className="overflow-hidden">
-                  <Link
+                <div
+                  key={artwork.id}
+                  className="mb-4 break-inside-avoid space-y-2"
+                >
+                  <ArtworkTile
                     href={`/${locale}/artworks/${artwork.artworkId}`}
-                    className="block aspect-[4/3] overflow-hidden bg-[var(--muted)]"
-                  >
-                    {artworkUrl ? (
-                      <img
-                        decoding="async"
-                        src={artworkUrl}
-                        alt={artwork.title}
-                        loading="lazy"
-                        className="size-full object-cover transition-transform duration-300 hover:scale-[1.03]"
-                      />
-                    ) : (
-                      <span className="flex size-full items-center justify-center text-[var(--muted-foreground)]">
-                        <Images className="size-8" aria-hidden="true" />
-                      </span>
-                    )}
-                  </Link>
-                  <CardContent className="space-y-3 px-4 py-4">
-                    <div>
-                      <Link
-                        href={`/${locale}/artworks/${artwork.artworkId}`}
-                        className="font-semibold leading-snug hover:underline"
-                      >
-                        {artwork.title}
-                      </Link>
-                      <div className="mt-2 flex items-center gap-2 text-xs text-[var(--muted-foreground)]">
-                        <Avatar
-                          name={artwork.author.displayName}
-                          src={artwork.author.avatarUrl}
-                          size="sm"
-                        />
-                        <Link
-                          href={`/${locale}/u/${artwork.author.username}`}
-                          className="hover:underline"
-                        >
-                          {artwork.author.displayName}
-                        </Link>
-                      </div>
-                      {categoryName ? (
-                        <Badge variant="secondary" className="mt-2">
-                          {categoryName}
-                        </Badge>
-                      ) : null}
-                    </div>
-                    {exhibition.isManager ? (
+                    title={artwork.title}
+                    coverUrl={artworkUrl}
+                    authorName={artwork.author.displayName}
+                    categoryName={categoryName}
+                    index={index}
+                  />
+                  {exhibition.isManager ? (
+                    <div className="flex justify-end">
                       <RemoveExhibitionArtworkButton
                         locale={locale}
                         dict={dict}
@@ -414,9 +381,9 @@ export default async function ExhibitionDetailPage({
                         artworkId={artwork.artworkId}
                         artworkTitle={artwork.title}
                       />
-                    ) : null}
-                  </CardContent>
-                </Card>
+                    </div>
+                  ) : null}
+                </div>
               );
             })}
           </div>

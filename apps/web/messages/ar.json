@@ -1016,9 +1016,18 @@
       "previousImage": "الصورة السابقة",
       "nextImage": "الصورة التالية",
       "noDescription": "لا يوجد وصف لهذا العمل.",
+      "storyTitle": "قصة العمل",
+      "detailsTitle": "بطاقة العمل",
+      "artistTitle": "الفنان",
       "editArtwork": "تعديل العمل",
       "openPortfolio": "عرض كل أعمال الفنان",
-      "imageLabel": "صورة العمل الفني"
+      "imageLabel": "صورة العمل الفني",
+      "openImage": "فتح الصورة",
+      "closeImage": "إغلاق الصورة",
+      "zoomIn": "تكبير",
+      "zoomOut": "تصغير",
+      "resetZoom": "إعادة ضبط الحجم",
+      "zoomHint": "اسحب للتنقل · قرّب بعجلة الفأرة أو بإصبعين"
     }
   },
   "community": {

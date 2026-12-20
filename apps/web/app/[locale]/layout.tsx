@@ -6,6 +6,7 @@ import type { ReactNode } from "react";
 import "../globals.css";
 import { getDictionary } from "@/lib/i18n/get-dictionary";
 import { isLocale, localeDirection, type Locale } from "@/lib/i18n/config";
+import { arabicDisplay, arabicSans } from "@/lib/fonts";
 import { getSession } from "@/lib/session";
 import { SiteHeader } from "@/components/layout/site-header";
 import { SiteFooter } from "@/components/layout/site-footer";
@@ -90,6 +91,7 @@ export default async function LocaleLayout({
     <html
       lang={locale}
       dir={localeDirection[locale]}
+      className={`${arabicDisplay.variable} ${arabicSans.variable}`}
       suppressHydrationWarning
     >
       <head>

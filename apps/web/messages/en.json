@@ -1016,9 +1016,18 @@
       "previousImage": "Previous image",
       "nextImage": "Next image",
       "noDescription": "No description for this artwork.",
+      "storyTitle": "The artwork's story",
+      "detailsTitle": "Artwork details",
+      "artistTitle": "The artist",
       "editArtwork": "Edit artwork",
       "openPortfolio": "View all works by this artist",
-      "imageLabel": "Artwork image"
+      "imageLabel": "Artwork image",
+      "openImage": "Open image",
+      "closeImage": "Close image",
+      "zoomIn": "Zoom in",
+      "zoomOut": "Zoom out",
+      "resetZoom": "Reset zoom",
+      "zoomHint": "Drag to pan · Zoom with the wheel or pinch"
     }
   },
   "community": {

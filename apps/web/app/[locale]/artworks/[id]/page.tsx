@@ -5,20 +5,10 @@ import {
   ArrowLeft,
   CalendarDays,
   ImageOff,
-  Palette,
   Pencil,
-  Tag,
   UserRound,
-  Wrench,
 } from "lucide-react";
-import {
-  Alert,
-  Badge,
-  Card,
-  CardContent,
-  CardHeader,
-  buttonVariants,
-} from "@midad/ui";
+import { Alert, buttonVariants } from "@midad/ui";
 import { artworkIdSchema, type PrivacyLevel } from "@midad/shared";
 import { formatDate, isLocale, type Locale } from "@/lib/i18n/config";
 import { getDictionary } from "@/lib/i18n/get-dictionary";
@@ -163,7 +153,7 @@ export default async function ArtworkDetailPage({
   ]);
 
   return (
-    <div className="mx-auto max-w-5xl px-4 py-10 sm:px-6 lg:py-14">
+    <div className="editorial-page mx-auto max-w-6xl px-4 py-10 sm:px-6 lg:py-14">
       <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
         <Link
           href={`/${locale}/u/${row.author_username}`}
@@ -201,158 +191,205 @@ export default async function ArtworkDetailPage({
         </Alert>
       ) : null}
 
-      <div className="grid gap-6 lg:grid-cols-[1fr_300px] lg:items-start">
-        <div className="space-y-6">
-          <ArtworkViewer
-            images={images}
-            title={row.title}
-            labels={{
-              previous: t.previousImage,
-              next: t.nextImage,
-              imageLabel: t.imageLabel,
-            }}
-          />
+      <article className="relative isolate overflow-hidden rounded-[2.25rem] border border-[var(--border)] bg-[var(--card)] shadow-[0_40px_90px_-60px_rgba(20,24,45,0.55)] transition-colors duration-300">
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0"
+          style={{
+            background:
+              "radial-gradient(60% 55% at 15% 10%, var(--accent-soft), transparent 62%), radial-gradient(55% 50% at 90% 95%, var(--ring-soft), transparent 66%)",
+          }}
+        />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 opacity-[0.18]"
+          style={{
+            backgroundImage:
+              "linear-gradient(to right, var(--border) 1px, transparent 1px), linear-gradient(to bottom, var(--border) 1px, transparent 1px)",
+            backgroundSize: "64px 64px",
+            maskImage:
+              "radial-gradient(75% 65% at 50% 40%, black, transparent 85%)",
+          }}
+        />
 
-          <Card>
-            <CardHeader>
-              <div className="flex flex-wrap items-center gap-2">
-                <h1 className="font-display text-2xl font-bold tracking-tight sm:text-3xl">
-                  {row.title}
-                </h1>
-                {row.visibility !== "public" && !isOwner ? (
-                  <Badge variant="warning">
-                    {dict.artworks.visibility[row.visibility]}
-                  </Badge>
-                ) : null}
-              </div>
-              <p className="text-sm text-[var(--muted-foreground)]">
-                {t.by}{" "}
-                <Link
-                  href={`/${locale}/u/${row.author_username}`}
-                  className="font-medium text-[var(--accent-strong)] hover:underline"
-                >
-                  {row.author_display_name}
-                </Link>{" "}
-                · @{row.author_username}
-              </p>
-            </CardHeader>
-            <CardContent>
-              <p className="whitespace-pre-line text-sm leading-8 text-[var(--muted-foreground)]">
-                {row.description || t.noDescription}
-              </p>
-            </CardContent>
-          </Card>
-
-          <Card>
-            <CardContent className="grid gap-4 p-5 sm:grid-cols-2">
-              <div className="flex items-start gap-2.5 text-sm">
-                <Palette
-                  className="mt-0.5 size-4 shrink-0 text-[var(--primary)]"
-                  aria-hidden="true"
+        <div className="relative grid gap-10 p-5 sm:p-8 lg:grid-cols-[1.08fr_0.92fr] lg:items-center lg:gap-14 lg:p-12 xl:p-14">
+          <div className="relative flex items-center justify-center">
+            <div
+              aria-hidden="true"
+              className="absolute inset-x-8 bottom-2 h-16 rounded-[50%] bg-black/35 blur-3xl"
+            />
+            <div
+              className="relative w-full max-w-[620px] rounded-[1.5rem] p-[7px] shadow-[0_40px_80px_-38px_rgba(20,15,5,0.7)] sm:p-[10px]"
+              style={{
+                background:
+                  "linear-gradient(135deg, #eadcb6 0%, #a98a4f 24%, #f7edd0 50%, #8f6f3a 76%, #d9c38c 100%)",
+              }}
+            >
+              <div className="rounded-[1.15rem] bg-[var(--background)] p-3 transition-colors duration-300 sm:p-5">
+                <ArtworkViewer
+                  images={images}
+                  title={row.title}
+                  labels={{
+                    previous: t.previousImage,
+                    next: t.nextImage,
+                    imageLabel: t.imageLabel,
+                    openImage: t.openImage,
+                    closeImage: t.closeImage,
+                    zoomIn: t.zoomIn,
+                    zoomOut: t.zoomOut,
+                    resetZoom: t.resetZoom,
+                    zoomHint: t.zoomHint,
+                  }}
                 />
-                <div>
-                  <p className="text-xs text-[var(--muted-foreground)]">
-                    {t.category}
-                  </p>
-                  <p className="font-medium">{categoryName}</p>
-                </div>
               </div>
-              {row.year ? (
-                <div className="flex items-start gap-2.5 text-sm">
-                  <CalendarDays
-                    className="mt-0.5 size-4 shrink-0 text-[var(--primary)]"
-                    aria-hidden="true"
-                  />
-                  <div>
-                    <p className="text-xs text-[var(--muted-foreground)]">
-                      {t.year}
-                    </p>
-                    <p className="font-medium">{row.year}</p>
-                  </div>
-                </div>
-              ) : null}
-              {row.materials ? (
-                <div className="flex items-start gap-2.5 text-sm sm:col-span-2">
-                  <Wrench
-                    className="mt-0.5 size-4 shrink-0 text-[var(--primary)]"
-                    aria-hidden="true"
-                  />
-                  <div>
-                    <p className="text-xs text-[var(--muted-foreground)]">
-                      {t.materials}
-                    </p>
-                    <p className="font-medium">{row.materials}</p>
-                  </div>
-                </div>
-              ) : null}
-              {tags.length > 0 ? (
-                <div className="flex items-start gap-2.5 text-sm sm:col-span-2">
-                  <Tag
-                    className="mt-0.5 size-4 shrink-0 text-[var(--primary)]"
-                    aria-hidden="true"
-                  />
-                  <div>
-                    <p className="text-xs text-[var(--muted-foreground)]">
-                      {t.tags}
-                    </p>
-                    <div className="mt-1.5 flex flex-wrap gap-1.5">
-                      {tags.map((tag) => (
-                        <Badge key={tag} variant="secondary">
-                          #{tag}
-                        </Badge>
-                      ))}
-                    </div>
-                  </div>
-                </div>
-              ) : null}
-            </CardContent>
-          </Card>
-        </div>
+            </div>
+          </div>
 
-        <aside className="space-y-6">
-          <Card>
-            <CardContent className="flex flex-col items-center p-6 text-center">
+          <div className="flex flex-col justify-center">
+            <div className="flex flex-wrap items-center gap-3">
+              <span
+                aria-hidden="true"
+                className="h-px w-10 bg-[var(--new-coral)]"
+              />
+              <p className="text-[11px] font-semibold uppercase tracking-[0.22em] text-[var(--accent-strong)]">
+                {categoryName}
+              </p>
+              {row.visibility !== "public" && !isOwner ? (
+                <span className="rounded-full border border-[var(--warning-border)] bg-[var(--warning-soft)] px-2.5 py-0.5 text-[10px] font-semibold text-[var(--warning)]">
+                  {dict.artworks.visibility[row.visibility]}
+                </span>
+              ) : null}
+            </div>
+
+            <h1 className="mt-5 font-display text-4xl font-medium leading-[1.12] text-[var(--foreground)] sm:text-5xl lg:text-[3.35rem]">
+              {row.title}
+            </h1>
+
+            <div className="mt-8">
+              <p className="flex items-center gap-2.5 text-[10px] font-semibold uppercase tracking-[0.2em] text-[var(--muted-foreground)]">
+                <span
+                  aria-hidden="true"
+                  className="h-px w-6 bg-[var(--new-coral)]"
+                />
+                {t.storyTitle}
+              </p>
+              <div className="mt-3.5 border-s-2 border-[var(--new-coral)] ps-5 sm:ps-6">
+                <p className="whitespace-pre-line text-base leading-9 text-[var(--foreground)] opacity-85 sm:text-[1.05rem]">
+                  {row.description || t.noDescription}
+                </p>
+              </div>
+            </div>
+
+            {row.year || row.materials || tags.length > 0 ? (
+              <div className="mt-8 border-t border-[var(--border)] pt-6">
+                <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-[var(--muted-foreground)]">
+                  {t.detailsTitle}
+                </p>
+                <dl className="mt-4 grid grid-cols-2 gap-x-8 gap-y-5">
+                  {row.year ? (
+                    <div>
+                      <dt className="text-[10px] font-semibold uppercase tracking-[0.16em] text-[var(--muted-foreground)]">
+                        {t.year}
+                      </dt>
+                      <dd className="mt-1.5 font-display text-xl text-[var(--foreground)]">
+                        {row.year}
+                      </dd>
+                    </div>
+                  ) : null}
+                  {row.materials ? (
+                    <div className={row.year ? "" : "col-span-2"}>
+                      <dt className="text-[10px] font-semibold uppercase tracking-[0.16em] text-[var(--muted-foreground)]">
+                        {t.materials}
+                      </dt>
+                      <dd className="mt-1.5 text-sm leading-7 text-[var(--foreground)] opacity-80">
+                        {row.materials}
+                      </dd>
+                    </div>
+                  ) : null}
+                  {tags.length > 0 ? (
+                    <div className="col-span-2">
+                      <dt className="text-[10px] font-semibold uppercase tracking-[0.16em] text-[var(--muted-foreground)]">
+                        {t.tags}
+                      </dt>
+                      <dd className="mt-2 flex flex-wrap gap-1.5">
+                        {tags.map((tag) => (
+                          <span
+                            key={tag}
+                            className="rounded-full border border-[var(--border)] bg-[var(--muted)] px-2.5 py-1 text-xs text-[var(--foreground)]"
+                          >
+                            #{tag}
+                          </span>
+                        ))}
+                      </dd>
+                    </div>
+                  ) : null}
+                </dl>
+              </div>
+            ) : null}
+          </div>
+        </div>
+      </article>
+
+      <section className="relative mt-8 overflow-hidden rounded-[2rem] border border-[var(--border)] bg-[var(--card)] transition-colors duration-300">
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0"
+          style={{
+            background:
+              "linear-gradient(115deg, var(--accent-soft) 0%, transparent 45%, var(--ring-soft) 100%)",
+          }}
+        />
+        <div className="relative flex flex-col gap-6 p-6 sm:flex-row sm:items-center sm:justify-between sm:p-8">
+          <div className="flex items-center gap-4">
+            <span className="relative inline-flex shrink-0">
+              <span
+                aria-hidden="true"
+                className="absolute -inset-1 rounded-full bg-[conic-gradient(from_120deg,var(--new-coral),var(--new-violet),var(--new-mint),var(--new-coral))] opacity-70 blur-[2px]"
+              />
               <Avatar
                 name={row.author_display_name}
                 src={row.author_avatar_url}
                 size="xl"
+                className="relative size-16 border-2 border-[var(--card)] text-xl sm:size-20 sm:text-2xl"
               />
-              <Link
-                href={`/${locale}/u/${row.author_username}`}
-                className="mt-4 font-bold hover:underline"
-              >
-                {row.author_display_name}
-              </Link>
-              <p
-                dir="ltr"
-                className="mt-1 text-sm text-[var(--muted-foreground)]"
-              >
-                @{row.author_username}
+            </span>
+            <div className="min-w-0">
+              <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-[var(--muted-foreground)]">
+                {t.artistTitle}
               </p>
               <Link
                 href={`/${locale}/u/${row.author_username}`}
-                className={`${buttonVariants({ variant: "outline", size: "sm" })} mt-4 w-full`}
+                className="mt-1 block truncate font-display text-2xl font-semibold text-[var(--foreground)] transition hover:text-[var(--accent-strong)]"
               >
-                <UserRound aria-hidden="true" />
-                {t.openPortfolio}
+                {row.author_display_name}
               </Link>
-            </CardContent>
-          </Card>
+              <p dir="ltr" className="truncate text-sm text-[var(--muted-foreground)]">
+                @{row.author_username}
+              </p>
+            </div>
+          </div>
 
-          <Card>
-            <CardContent className="flex items-center gap-2 px-5 py-4 text-xs text-[var(--muted-foreground)]">
+          <div className="flex flex-wrap items-center gap-3">
+            <span className="inline-flex items-center gap-2 text-xs text-[var(--muted-foreground)]">
               <CalendarDays className="size-4" aria-hidden="true" />
               {formatDate(row.created_at, locale, {
                 day: "numeric",
                 month: "long",
                 year: "numeric",
               })}
-            </CardContent>
-          </Card>
-        </aside>
-      </div>
+            </span>
+            <Link
+              href={`/${locale}/u/${row.author_username}`}
+              className="inline-flex items-center gap-2 rounded-full bg-[var(--primary)] px-5 py-2.5 text-sm font-medium text-[var(--primary-foreground)] transition hover:bg-[var(--primary-hover)]"
+            >
+              <UserRound className="size-4" aria-hidden="true" />
+              {t.openPortfolio}
+            </Link>
+          </div>
+        </div>
+      </section>
 
-      <div className="mt-6">
+      <div className="mt-8">
         <CritiqueSection
           key={critiqueRequest?.id ?? "no-request"}
           locale={locale}

@@ -336,7 +336,9 @@ export default async function DevelopersPage({
   const pad = "px-4 py-20 sm:px-8 sm:py-28 lg:px-12";
 
   return (
-    <div className="overflow-hidden bg-[var(--background)] text-[var(--new-ink)]">
+    <div
+      className="dev-page overflow-hidden bg-[var(--background)] text-[var(--new-ink)]"
+    >
       {/* Hero */}
       <section className="relative">
         <div

@@ -177,7 +177,7 @@ export default async function LandingPage({ params }: { params: Promise<{ locale
           <div className="flex min-h-[380px] flex-col justify-between border-b border-white/15 p-8 sm:p-12 lg:border-b-0 lg:border-e">
             <p className="text-[10px] font-bold uppercase tracking-[0.22em] text-[var(--new-coral)]">Principles</p>
             <h2 className="new-display max-w-sm text-balance text-5xl leading-none tracking-[-0.04em]">{t.valuesTitle}</h2>
-            <p className="max-w-sm text-sm leading-7 text-black">{t.valuesSubtitle}</p>
+            <p className="max-w-sm text-sm leading-7 text-[var(--new-paper)] opacity-65">{t.valuesSubtitle}</p>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2">
@@ -188,7 +188,7 @@ export default async function LandingPage({ params }: { params: Promise<{ locale
                 <article key={value.key} className="group min-h-[190px] border-b border-white/15 p-6 sm:p-8 sm:[&:nth-child(odd)]:border-e">
                   <Icon className="size-5 text-[var(--new-coral)]" strokeWidth={1.5} />
                   <h3 className="mt-7 font-bold">{info.title}</h3>
-                  <p className="mt-2 text-sm leading-6 text-black">{info.body}</p>
+                  <p className="mt-2 text-sm leading-6 text-[var(--new-paper)] opacity-60">{info.body}</p>
                 </article>
               );
             })}

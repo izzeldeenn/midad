@@ -3,17 +3,11 @@
 import { useMemo, useState } from "react";
 import Link from "next/link";
 import { Image as ImageIcon, Plus, Search, X } from "lucide-react";
-import {
-  Badge,
-  Card,
-  CardContent,
-  Input,
-  Button,
-  buttonVariants,
-} from "@midad/ui";
+import { Badge, Input, Button, buttonVariants } from "@midad/ui";
 import type { PrivacyLevel } from "@midad/shared";
 import type { Locale } from "@/lib/i18n/config";
 import type { Dictionary } from "@/lib/i18n/types";
+import { ArtworkTile } from "@/components/artworks/artwork-tile";
 
 export interface PortfolioArtwork {
   id: string;
@@ -176,70 +170,34 @@ export function PortfolioGallery({
           ) : null}
         </div>
       ) : (
-        <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
-          {filtered.map((item) => {
+        <div className="columns-1 gap-4 sm:columns-2 xl:columns-3">
+          {filtered.map((item, index) => {
             const categoryName =
               locale === "ar"
                 ? item.categoryNameAr
                 : item.categoryNameEn;
+            const meta = [item.year, item.materials]
+              .filter(Boolean)
+              .join(" · ");
             return (
-              <Link
-                key={item.id}
-                href={`/${locale}/artworks/${item.id}`}
-                className="group block focus:outline-none"
-              >
-                <Card className="h-full overflow-hidden transition-shadow group-hover:shadow-md group-focus-visible:ring-2 group-focus-visible:ring-[var(--ring)]">
-                  <div className="relative aspect-[4/3] overflow-hidden bg-[var(--muted)]">
-                    {item.coverUrl ? (
-                      <img
-                        decoding="async"
-                        src={item.coverUrl}
-                        alt={item.title}
-                        loading="lazy"
-                        className="size-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
-                      />
-                    ) : (
-                      <div className="flex size-full items-center justify-center text-[var(--muted-foreground)]">
-                        <ImageIcon className="size-8" aria-hidden="true" />
-                      </div>
-                    )}
-                    {isOwner && item.visibility !== "public" ? (
-                      <Badge
-                        variant="warning"
-                        className="absolute start-3 top-3"
-                      >
+              <div key={item.id} className="mb-4 break-inside-avoid">
+                <ArtworkTile
+                  href={`/${locale}/artworks/${item.id}`}
+                  title={item.title}
+                  coverUrl={item.coverUrl}
+                  categoryName={categoryName}
+                  meta={meta || null}
+                  tags={item.tags}
+                  index={index}
+                  badge={
+                    isOwner && item.visibility !== "public" ? (
+                      <Badge variant="warning">
                         {visibilityLabels[item.visibility]}
                       </Badge>
-                    ) : null}
-                  </div>
-                  <CardContent className="space-y-2 p-4">
-                    <div className="flex items-start justify-between gap-2">
-                      <h3 className="line-clamp-2 font-bold leading-snug">
-                        {item.title}
-                      </h3>
-                      {item.year ? (
-                        <span className="shrink-0 text-xs text-[var(--muted-foreground)]">
-                          {item.year}
-                        </span>
-                      ) : null}
-                    </div>
-                    {categoryName ? (
-                      <p className="text-xs font-medium text-[var(--accent-strong)]">
-                        {categoryName}
-                      </p>
-                    ) : null}
-                    {item.tags.length > 0 ? (
-                      <div className="flex flex-wrap gap-1.5 pt-1">
-                        {item.tags.slice(0, 4).map((tag) => (
-                          <Badge key={tag} variant="secondary">
-                            #{tag}
-                          </Badge>
-                        ))}
-                      </div>
-                    ) : null}
-                  </CardContent>
-                </Card>
-              </Link>
+                    ) : undefined
+                  }
+                />
+              </div>
             );
           })}
         </div>

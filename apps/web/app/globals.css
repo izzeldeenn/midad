@@ -300,6 +300,23 @@ html[data-theme="light"] {
   }
 }
 
+/* Arabic editorial typography: wider, softer Arabic fonts. */
+html[lang="ar"] :is(.dev-page, .editorial-page) {
+  font-family: var(--font-arabic-sans), var(--font-sans);
+}
+
+html[lang="ar"] :is(.dev-page, .editorial-page) .font-display {
+  font-family: var(--font-arabic-display), var(--font-display);
+}
+
+html[lang="ar"] :is(.dev-page, .editorial-page) :is(h1, h2, h3) {
+  letter-spacing: normal;
+}
+
+html[lang="ar"] .dev-page :is(h1, h2, h3) .italic {
+  font-style: normal;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .symmetry-float,
   .symmetry-float-reverse,

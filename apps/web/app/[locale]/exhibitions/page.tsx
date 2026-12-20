@@ -2,14 +2,14 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { ArrowLeft, ArrowRight, Images } from "lucide-react";
-import { Badge, Card, CardContent, buttonVariants } from "@midad/ui";
+import { Card, CardContent, buttonVariants } from "@midad/ui";
 import { isLocale, type Locale } from "@/lib/i18n/config";
 import { getDictionary } from "@/lib/i18n/get-dictionary";
 import { getSession } from "@/lib/session";
-import { searchArtworks, type SearchArtworkRow } from "@/lib/community";
+import { searchArtworks } from "@/lib/community";
 import { getSignedMediaUrls } from "@/lib/storage";
-import { Avatar } from "@/components/ui/avatar";
 import { SetupNotice } from "@/components/ui/setup-notice";
+import { ArtworkTile } from "@/components/artworks/artwork-tile";
 
 const PAGE_SIZE = 24;
 
@@ -25,73 +25,6 @@ export async function generateMetadata({
     title: dict.exhibitions.title,
     description: dict.exhibitions.subtitle,
   };
-}
-
-function ArtworkCard({
-  locale,
-  artwork,
-  coverUrl,
-}: {
-  locale: Locale;
-  artwork: SearchArtworkRow;
-  coverUrl: string | null;
-}) {
-  const categoryName =
-    locale === "ar" ? artwork.category_name_ar : artwork.category_name_en;
-
-  return (
-    <Card className="overflow-hidden">
-      <Link
-        href={`/${locale}/artworks/${artwork.id}`}
-        className="block aspect-[4/5] overflow-hidden bg-[var(--muted)]"
-      >
-        {coverUrl ? (
-          <img
-            decoding="async"
-            src={coverUrl}
-            alt={artwork.title}
-            loading="lazy"
-            className="size-full object-cover transition-transform duration-300 hover:scale-[1.03]"
-          />
-        ) : (
-          <span className="flex size-full items-center justify-center text-[var(--muted-foreground)]">
-            <Images className="size-8" aria-hidden="true" />
-          </span>
-        )}
-      </Link>
-      <CardContent className="space-y-2.5 px-4 py-4">
-        <div>
-          <Link
-            href={`/${locale}/artworks/${artwork.id}`}
-            className="font-display text-lg font-semibold leading-snug hover:underline"
-          >
-            {artwork.title}
-          </Link>
-          {artwork.year || artwork.materials ? (
-            <p className="mt-1 line-clamp-1 text-xs text-[var(--muted-foreground)]">
-              {[artwork.year, artwork.materials].filter(Boolean).join(" · ")}
-            </p>
-          ) : null}
-        </div>
-        <div className="flex items-center gap-2 text-xs text-[var(--muted-foreground)]">
-          <Avatar
-            name={artwork.author_display_name}
-            src={artwork.author_avatar_url}
-            size="sm"
-          />
-          <Link
-            href={`/${locale}/u/${artwork.author_username}`}
-            className="truncate hover:underline"
-          >
-            {artwork.author_display_name}
-          </Link>
-        </div>
-        {categoryName ? (
-          <Badge variant="secondary">{categoryName}</Badge>
-        ) : null}
-      </CardContent>
-    </Card>
-  );
 }
 
 export default async function ExhibitionsPage({
@@ -179,19 +112,33 @@ export default async function ExhibitionsPage({
         </Card>
       ) : (
         <>
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {artworks.map((artwork) => (
-              <ArtworkCard
-                key={artwork.id}
-                locale={locale}
-                artwork={artwork}
-                coverUrl={
-                  artwork.cover_path
-                    ? (signedUrls[artwork.cover_path] ?? null)
-                    : null
-                }
-              />
-            ))}
+          <div className="columns-1 gap-4 sm:columns-2 lg:columns-3">
+            {artworks.map((artwork, index) => {
+              const categoryName =
+                locale === "ar"
+                  ? artwork.category_name_ar
+                  : artwork.category_name_en;
+              const meta = [artwork.year, artwork.materials]
+                .filter(Boolean)
+                .join(" · ");
+              return (
+                <div key={artwork.id} className="mb-4 break-inside-avoid">
+                  <ArtworkTile
+                    href={`/${locale}/artworks/${artwork.id}`}
+                    title={artwork.title}
+                    coverUrl={
+                      artwork.cover_path
+                        ? (signedUrls[artwork.cover_path] ?? null)
+                        : null
+                    }
+                    authorName={artwork.author_display_name}
+                    categoryName={categoryName}
+                    meta={meta || null}
+                    index={index}
+                  />
+                </div>
+              );
+            })}
           </div>
 
           {page > 1 || hasNext ? (
