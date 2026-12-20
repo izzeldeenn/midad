@@ -146,13 +146,14 @@ Artwork UI lives in `components/artworks` (`ArtworkForm`, `PortfolioGallery`, `A
 - Validation messages are keys (e.g. `password_too_short`) stored in the `errors` section of both dictionaries; server actions translate them before returning `FormState`.
 - Formatting uses `Intl.DateTimeFormat` / `Intl.NumberFormat` with `ar-EG` / `en-US`.
 - Tailwind logical properties keep RTL/LTR layout correct without duplicated CSS.
+- Route-level loading screens live in `loading.tsx` files across `app/[locale]` and render `components/ui/page-loading.tsx` (`PageLoading` with layout kinds: `home`, `feed`, `list`, `grid`, `media-grid`, `detail`, `form`, `profile`, `search`, `settings`, `admin`, `auth`). Skeletons are built on the `Skeleton` primitive from `packages/ui`. `proxy.ts` forwards `x-locale` as a request header so loading boundaries (which receive no `params`) resolve the localized announcement via `lib/i18n/request-locale.ts`.
 
 ## 5. Auth & session flow
 
 1. **Register** — `registerAction` validates input, checks `is_username_available` RPC, calls `supabase.auth.signUp` with metadata (`display_name`, `username`, `membership_type`, `locale`). A database trigger `handle_new_user` creates `profiles`, initial `memberships`, and the `member` role in `user_roles` atomically.
 2. **Email confirmation / recovery** — Supabase redirects to `/auth/callback?code=...&next=...`. The route handler exchanges the code (or verifies `token_hash`) and redirects to a safe relative `next` path. The `next` parameter is validated to start with `/` and not `//`.
 3. **Login** — `signInWithPassword` sets auth cookies through `@supabase/ssr`; server action redirects to a safe `next` path or locale home. Safe paths are validated with `isSafeInternalPath()` (single leading slash, no `//`, backslashes or control/encoded-control characters), and auth actions are IP rate-limited.
-4. **Session refresh** — `apps/web/proxy.ts` generates a per-request CSP nonce, passes `x-nonce` and `Content-Security-Policy` request headers to `updateSession`, refreshes tokens with `auth.getUser()` and copies updated cookies to any redirect response. The layout reads `x-nonce` for the inline theme script.
+4. **Session refresh** — `apps/web/proxy.ts` generates a per-request CSP nonce, passes `x-nonce`, `x-locale` and `Content-Security-Policy` request headers to `updateSession`, refreshes tokens with `auth.getUser()` and copies updated cookies to any redirect response. The layout reads `x-nonce` for the inline theme script.
 5. **Provider** — when Supabase env vars are missing or malformed, `getSupabaseEnv().configured` is `false`; proxy skips auth and pages render setup notices instead of crashing. Builds work without credentials.
 6. **Guards** — proxy guards `/onboarding`, `/settings`, `/admin`, `/bookmarks` and redirects unauthenticated users to `/{locale}/login?next=...` using a validated safe path. Pages also re-check the session server-side. Admin additionally checks role assignments; permissions are enforced again in PostgreSQL RLS/RPCs.
 

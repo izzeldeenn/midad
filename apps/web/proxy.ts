@@ -72,6 +72,7 @@ export async function proxy(request: NextRequest) {
 
   const { response, user } = await updateSession(request, {
     "x-nonce": nonce,
+    "x-locale": locale,
     "Content-Security-Policy": csp,
   });
   response.headers.set("Content-Security-Policy", csp);

@@ -17,3 +17,4 @@ export {
   Checkbox,
 } from "./form";
 export { Badge, badgeVariants, Alert, type BadgeProps } from "./feedback";
+export { Skeleton } from "./skeleton";
