@@ -235,6 +235,50 @@ export async function resetPasswordAction(
   redirect(`/${locale}/login?reset=1`);
 }
 
+const OAUTH_PROVIDERS = ["google", "x", "facebook"] as const;
+type OAuthProvider = (typeof OAUTH_PROVIDERS)[number];
+
+function isOAuthProvider(value: string): value is OAuthProvider {
+  return (OAUTH_PROVIDERS as readonly string[]).includes(value);
+}
+
+export async function oauthSignInAction(formData: FormData): Promise<void> {
+  const { locale } = await getActionContext(formData);
+
+  const provider = formString(formData, "provider");
+  if (!isOAuthProvider(provider)) {
+    redirect(`/${locale}/login?error=callback`);
+  }
+
+  if (!(await enforceIpRateLimit(`auth:${provider}`, 10, 60_000))) {
+    redirect(`/${locale}/login?error=callback`);
+  }
+
+  const supabase = await createClient();
+  if (!supabase) {
+    redirect(`/${locale}/login?error=config`);
+  }
+
+  const nextRaw = formString(formData, "next");
+  const next = safeNextPath(nextRaw, locale);
+  const redirectTo = `${getSiteUrl()}/auth/callback?next=${encodeURIComponent(next)}&locale=${locale}`;
+
+  const { data, error } = await supabase.auth.signInWithOAuth({
+    provider,
+    options: { redirectTo },
+  });
+
+  if (error) {
+    redirect(`/${locale}/login?error=callback`);
+  }
+
+  if (data.url) {
+    redirect(data.url);
+  }
+
+  redirect(`/${locale}/login?error=config`);
+}
+
 export async function signOutAction(formData: FormData): Promise<void> {
   const { locale } = await getActionContext(formData);
   const supabase = await createClient();
