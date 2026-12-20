@@ -1,7 +1,7 @@
 {
   "meta": {
     "title": "MIDĀD — A digital home for artists and art students",
-    "description": "MIDĀD is an independent, open-source community for art students, graduates and artists: portfolios, critique, challenges and opportunities in one place."
+    "description": "MIDĀD is an independent, open-source community for art students, graduates and artists: portfolios, critique and a supportive community in one place."
   },
   "brand": {
     "name": "مِداد",
@@ -24,6 +24,7 @@
     "search": "Search",
     "bookmarks": "Saved",
     "exhibitions": "Exhibitions",
+    "developers": "Developers",
     "ambassadors": "Ambassadors",
     "collaboration": "Collaboration",
     "events": "Events",
@@ -50,6 +51,97 @@
     "switchLanguage": "Switch language",
     "openMenu": "Open menu",
     "skipToContent": "Skip to content"
+  },
+  "unavailable": {
+    "eyebrow": "Section unavailable",
+    "sectionLabel": "Section",
+    "title": "This section is currently unavailable",
+    "body": "We're preparing this section and will bring it back soon. For now, you can explore the community and exhibitions."
+  },
+  "developers": {
+    "metaTitle": "For developers",
+    "metaDescription": "Help build MIDĀD, the open-source platform where artists and their work grow together in one community.",
+    "eyebrow": "Developer space",
+    "titleLine1": "Build a platform",
+    "titleLine2": "art deserves.",
+    "subtitle": "MIDĀD is an open-source art community. We are building a home for strong work, not just a gallery of images. Developers here add tools that make artwork seen, critiqued and grown with its community.",
+    "repoCta": "Start from the repository",
+    "communityCta": "Explore the community",
+    "visualCode": "Open code",
+    "visualArt": "Real art",
+    "whyTitle": "A community that gives code meaning",
+    "whySubtitle": "Every feature in MIDĀD serves a real artist: a profile to show, work to critique and a community to grow with.",
+    "why": {
+      "art": {
+        "title": "Art first",
+        "body": "Interfaces are built around the artwork and its maker, not around abstract dashboards."
+      },
+      "feedback": {
+        "title": "Real feedback",
+        "body": "Features are tested with artists and students who actually use them, not with dummy data."
+      },
+      "open": {
+        "title": "Open source",
+        "body": "Code is reviewable and extensible, with documentation that explains the decisions and architecture."
+      },
+      "access": {
+        "title": "Arabic & English",
+        "body": "RTL and LTR are supported from the ground up, so every feature reaches people in their own language and direction."
+      }
+    },
+    "stackTitle": "A modern, legible stack",
+    "stackSubtitle": "Pick what you know best and start somewhere familiar.",
+    "stack": [
+      { "name": "Next.js 16", "note": "App Router and safe SSR" },
+      { "name": "React 19", "note": "Explicit, interactive UI" },
+      { "name": "Tailwind v4", "note": "Token-based design system" },
+      { "name": "TypeScript", "note": "Strict types, no any" },
+      { "name": "Supabase", "note": "PostgreSQL and RLS" },
+      { "name": "npm workspaces", "note": "One package, many apps" }
+    ],
+    "tracksTitle": "Choose your track",
+    "tracksSubtitle": "Interfaces, data, design or documentation; every track directly shapes the artist's experience.",
+    "tracks": {
+      "frontend": {
+        "title": "User interfaces",
+        "body": "Arabic and English pages, RTL/LTR, accessibility and modern Next.js practices."
+      },
+      "backend": {
+        "title": "Data & permissions",
+        "body": "Database functions, RLS policies and safe flows that protect member content."
+      },
+      "design": {
+        "title": "Platform design",
+        "body": "Shared components, visual identity and an experience that shows work at its true size."
+      },
+      "docs": {
+        "title": "Docs & tooling",
+        "body": "Clear product specs, test tooling and conversations that turn community needs into tasks."
+      }
+    },
+    "galleryTitle": "The work is the point",
+    "gallerySubtitle": "Every code improvement should make an artwork clearer and more present.",
+    "galleryEmpty": "Community artwork will appear here once the database is connected.",
+    "stepsTitle": "How to start",
+    "stepsSubtitle": "Three steps from an idea to a reviewed contribution.",
+    "steps": {
+      "one": {
+        "title": "Read the full picture",
+        "body": "Start with the product spec and architecture doc to understand decisions before code."
+      },
+      "two": {
+        "title": "Pick a real problem",
+        "body": "Find a small issue that solves a real pain for a user or another developer."
+      },
+      "three": {
+        "title": "Open a pull request",
+        "body": "Propose a focused change, discuss it with the community, then merge it after review."
+      }
+    },
+    "finalTitle": "A community that grows with you",
+    "finalBody": "A line of code, a review, a translation fix or an idea; every contribution makes MIDĀD a wider home for art and its makers.",
+    "specCta": "Read the spec",
+    "contributingCta": "Contribution guide"
   },
   "footer": {
     "tagline": "An independent, open-source digital community for art students, graduates and artists.",
@@ -121,6 +213,9 @@
         "body": "Clear policies, open decisions and a model that never exploits its members."
       }
     },
+    "artistsTitle": "Meet artists in the community",
+    "artistsSubtitle": "Creative profiles and portfolios growing together with MIDĀD.",
+    "artistsViewAll": "Explore artists",
     "journeyTitle": "From first artwork to lasting portfolio",
     "journeySubtitle": "The first release concentrates on five essentials, then expands according to real community needs.",
     "journey": {
@@ -138,7 +233,7 @@
       },
       "step4": {
         "title": "Grow with the community",
-        "body": "Enter challenges, earn achievements and shape the platform's roadmap."
+        "body": "Follow peers and help shape the platform's roadmap."
       }
     },
     "roadmapTitle": "Roadmap",

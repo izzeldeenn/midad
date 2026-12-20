@@ -10,7 +10,7 @@ import { getSession } from "@/lib/session";
 import { SiteHeader } from "@/components/layout/site-header";
 import { SiteFooter } from "@/components/layout/site-footer";
 
-const themeScript = `(function(){try{var t=localStorage.getItem('midad-theme');if(!t){t=window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';}if(t==='dark'){document.documentElement.classList.add('dark');}}catch(e){}})();`;
+const themeScript = `(function(){try{var t=localStorage.getItem('midad-theme');if(!t){t=window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';}var el=document.documentElement;el.classList.toggle('dark',t==='dark');el.dataset.theme=t;el.style.colorScheme=t;}catch(e){}})();`;
 
 export const viewport: Viewport = {
   width: "device-width",

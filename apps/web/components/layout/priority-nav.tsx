@@ -100,10 +100,6 @@ export function PriorityNav({
     visibleCount === null ? 0 : Math.max(0, items.length - visibleCount);
   const needsMore = visibleCount === null || hiddenCount > 0;
 
-  useEffect(() => {
-    if (open && !needsMore) setOpen(false);
-  }, [open, needsMore]);
-
   // ---- popover -------------------------------------------------------------
 
   useEffect(() => {

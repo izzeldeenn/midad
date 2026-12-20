@@ -14,12 +14,14 @@ import {
   UserRound,
   Users,
 } from "lucide-react";
-import { Badge, buttonVariants } from "@midad/ui";
+import { buttonVariants } from "@midad/ui";
 import type { Locale } from "@/lib/i18n/config";
 import { getDictionary } from "@/lib/i18n/get-dictionary";
 import { getSession } from "@/lib/session";
 import { notFound } from "next/navigation";
 import { isLocale } from "@/lib/i18n/config";
+import { searchPublicProfiles } from "@/lib/community";
+import { FeaturedArtistsCarousel } from "@/components/landing/featured-artists-carousel";
 
 const pillarMeta = [
   { key: "identity", icon: UserRound },
@@ -28,6 +30,10 @@ const pillarMeta = [
   { key: "challenges", icon: Trophy },
   { key: "future", icon: BookOpen },
 ] as const;
+
+const visiblePillars = pillarMeta.filter(
+  (pillar) => pillar.key !== "challenges" && pillar.key !== "future",
+);
 
 const valueMeta = [
   { key: "freedom", icon: Palette },
@@ -91,9 +97,13 @@ export default async function LandingPage({ params }: { params: Promise<{ locale
   const secondaryHref = session.user ? `/${locale}/settings/profile` : `/${locale}/login`;
   const secondaryLabel = session.user ? dict.nav.settings : t.ctaSecondary;
 
+  const featuredArtists = session.configured && session.supabase
+    ? await searchPublicProfiles(session.supabase, "", 6)
+    : [];
+
   return (
     <div className="new-landing overflow-hidden">
-      <section className="relative min-h-[760px] border-b border-[var(--new-border)] px-4 py-16 sm:px-6 lg:flex lg:min-h-[780px] lg:items-center lg:px-10">
+      <section className="relative min-h-[680px] border-b border-[var(--new-border)] px-3 py-10 sm:min-h-[760px] sm:px-6 sm:py-16 lg:flex lg:min-h-[780px] lg:items-center lg:px-10">
         <div className="new-grid absolute inset-0 opacity-55" aria-hidden="true" />
         <div className="absolute inset-x-0 top-1/2 hidden h-px -translate-y-1/2 bg-[var(--new-border)] lg:block" />
 
@@ -104,7 +114,7 @@ export default async function LandingPage({ params }: { params: Promise<{ locale
               <span className="text-[11px] font-bold uppercase tracking-[0.18em] text-[var(--new-ink)]">{t.eyebrow}</span>
             </div>
 
-            <h1 className="new-display text-balance text-[clamp(3.7rem,7vw,7rem)] font-medium leading-[1.02] tracking-[-0.035em] text-[var(--new-ink)]">
+            <h1 className="new-display text-balance text-[clamp(2.65rem,12vw,7rem)] font-medium leading-[1.02] tracking-[-0.035em] text-[var(--new-ink)] sm:text-[clamp(3.7rem,7vw,7rem)]">
               <span className="block px-1 py-1">{t.titleLine1}</span>
               <span className="mt-3 block px-1 py-1 italic text-[var(--new-violet)]">{t.titleLine2}</span>
             </h1>
@@ -113,7 +123,7 @@ export default async function LandingPage({ params }: { params: Promise<{ locale
               {t.subtitle}
             </p>
 
-            <div className="mt-9 flex flex-wrap justify-center gap-3 lg:justify-start">
+            <div className="mt-9 flex w-full flex-col items-stretch justify-center gap-3 sm:w-auto sm:flex-row sm:flex-wrap sm:items-center lg:justify-start">
               <Link href={primaryHref} className={buttonVariants({ size: "lg" }) + " new-primary"}>
                 <UserPlus className="size-4" />
                 {primaryLabel}
@@ -140,8 +150,8 @@ export default async function LandingPage({ params }: { params: Promise<{ locale
           <Compass className="hidden size-16 text-[var(--new-coral)] lg:block" strokeWidth={1} />
         </div>
 
-        <div className="mt-12 grid md:grid-cols-2 lg:grid-cols-5">
-          {pillarMeta.map((pillar, index) => {
+        <div className="mt-12 grid md:grid-cols-2 lg:grid-cols-3">
+          {visiblePillars.map((pillar, index) => {
             const info = t.pillars[pillar.key];
             const Icon = pillar.icon;
             return (
@@ -167,18 +177,18 @@ export default async function LandingPage({ params }: { params: Promise<{ locale
           <div className="flex min-h-[380px] flex-col justify-between border-b border-white/15 p-8 sm:p-12 lg:border-b-0 lg:border-e">
             <p className="text-[10px] font-bold uppercase tracking-[0.22em] text-[var(--new-coral)]">Principles</p>
             <h2 className="new-display max-w-sm text-balance text-5xl leading-none tracking-[-0.04em]">{t.valuesTitle}</h2>
-            <p className="max-w-sm text-sm leading-7 text-white/65">{t.valuesSubtitle}</p>
+            <p className="max-w-sm text-sm leading-7 text-black">{t.valuesSubtitle}</p>
           </div>
 
-          <div className="grid sm:grid-cols-2">
+          <div className="grid grid-cols-1 sm:grid-cols-2">
             {valueMeta.map((value) => {
               const info = t.values[value.key];
               const Icon = value.icon;
               return (
-                <article key={value.key} className="group min-h-[190px] border-b border-white/15 p-8 sm:nth-\[odd\]:border-e">
+                <article key={value.key} className="group min-h-[190px] border-b border-white/15 p-6 sm:p-8 sm:[&:nth-child(odd)]:border-e">
                   <Icon className="size-5 text-[var(--new-coral)]" strokeWidth={1.5} />
                   <h3 className="mt-7 font-bold">{info.title}</h3>
-                  <p className="mt-2 text-sm leading-6 text-white/60">{info.body}</p>
+                  <p className="mt-2 text-sm leading-6 text-black">{info.body}</p>
                 </article>
               );
             })}
@@ -186,10 +196,34 @@ export default async function LandingPage({ params }: { params: Promise<{ locale
         </div>
       </section>
 
+      {featuredArtists.length > 0 ? (
+        <section className="mx-auto max-w-[1280px] px-3 py-16 sm:px-6 sm:py-24 lg:py-32">
+          <div className="flex flex-col gap-6 border-b border-[var(--new-border)] pb-8 sm:flex-row sm:items-end sm:justify-between">
+            <div>
+              <p className="text-[11px] font-bold uppercase tracking-[0.22em] text-[var(--new-violet)]">
+                {t.eyebrow}
+              </p>
+              <h2 className="new-display mt-4 max-w-2xl text-balance text-[clamp(2.5rem,9vw,4.5rem)] leading-[0.95] tracking-[-0.04em] text-[var(--new-ink)]">
+                {t.artistsTitle}
+              </h2>
+              <p className="mt-4 max-w-xl text-sm leading-7 text-[var(--new-muted)]">
+                {t.artistsSubtitle}
+              </p>
+            </div>
+            <Link href={`/${locale}/search`} className={buttonVariants({ variant: "outline", size: "lg" }) + " new-secondary shrink-0"}>
+              {t.artistsViewAll}
+              <ForwardIcon className="size-4" />
+            </Link>
+          </div>
+
+          <FeaturedArtistsCarousel locale={locale} artists={featuredArtists.slice(0, 6)} />
+        </section>
+      ) : null}
+
       <section className="mx-auto max-w-[1280px] px-4 py-24 sm:px-6 lg:py-32">
         <div className="text-center">
           <p className="text-[10px] font-bold uppercase tracking-[0.22em] text-[var(--new-violet)]">The path</p>
-          <h2 className="new-display mt-4 text-balance text-5xl leading-[0.95] tracking-[-0.04em] text-[var(--new-ink)] sm:text-6xl">{t.journeyTitle}</h2>
+          <h2 className="new-display mt-4 text-balance text-[clamp(2.5rem,10vw,3.75rem)] leading-[0.95] tracking-[-0.04em] text-[var(--new-ink)] sm:text-6xl">{t.journeyTitle}</h2>
         </div>
 
         <div className="relative mt-16 grid gap-px bg-[var(--new-border)] md:grid-cols-2 lg:grid-cols-4">
@@ -213,8 +247,10 @@ export default async function LandingPage({ params }: { params: Promise<{ locale
             <h2 className="new-display text-balance text-5xl leading-none tracking-[-0.04em] text-[var(--new-ink)] sm:text-6xl">{t.ctaTitle}</h2>
           </div>
           <div className="pt-12 lg:ps-12 lg:pt-0">
-            <p className="max-w-lg text-pretty text-base leading-8 text-[var(--new-muted)]">{t.ctaBody}</p>
-            <div className="mt-8 flex flex-wrap gap-3">
+            <p className="max-w-lg text-pretty text-base font-bold leading-8 text-[var(--new-ink)]">
+              {t.ctaBody}
+            </p>
+            <div className="mt-8 flex w-full flex-col items-stretch gap-3 sm:w-auto sm:flex-row sm:flex-wrap">
               <Link href={primaryHref} className={buttonVariants({ size: "lg" }) + " new-primary"}>
                 <UserPlus className="size-4" />
                 {session.user && session.profile ? dict.nav.profile : t.ctaButton}

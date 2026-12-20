@@ -63,6 +63,61 @@
   --new-mint: #b9d8cb;
 }
 
+html[data-theme="dark"] {
+  color-scheme: dark;
+}
+
+html[data-theme="dark"] {
+  --background: #171927;
+  --foreground: #f2efe5;
+  --card: #1d2030;
+  --card-foreground: #f2efe5;
+  --muted: #252839;
+  --muted-foreground: #b1b3c0;
+  --border: #383b4b;
+  --border-strong: #51556a;
+  --primary: #c8bfe8;
+  --primary-hover: #ddd6f3;
+  --primary-foreground: #171927;
+  --secondary: #292941;
+  --secondary-hover: #35344f;
+  --secondary-foreground: #f2efe5;
+  --accent-soft: #292941;
+  --accent-strong: #d1c8ed;
+  --ring: #c8bfe8;
+  --ring-soft: rgba(200, 191, 232, 0.18);
+  --input-background: #1a1c29;
+  --destructive: #ed9aa3;
+  --destructive-foreground: #2a1114;
+  --destructive-soft: #34242a;
+  --destructive-border: #70434b;
+  --success: #96ccb3;
+  --success-soft: #21352d;
+  --success-border: #466956;
+  --warning: #d1b478;
+  --warning-soft: #332d22;
+  --warning-border: #68593a;
+  --info-soft: #292941;
+  --info-border: #514c74;
+  --hero-from: #171927;
+  --hero-to: #1d2030;
+  --art-1: #c8bfe8;
+  --art-2: #ed9a8f;
+  --art-3: #b9addd;
+  --art-4: #91b9a8;
+  --new-paper: #171927;
+  --new-ink: #f2efe5;
+  --new-muted: #b1b3c0;
+  --new-border: #51556a;
+  --new-violet: #b7aad9;
+  --new-coral: #ed9a8f;
+  --new-mint: #91b9a8;
+}
+
+html[data-theme="light"] {
+  color-scheme: light;
+}
+
 .dark {
   color-scheme: dark;
 
@@ -119,14 +174,42 @@
 }
 
 @layer base {
-  * { border-color: var(--border); }
-  html { scroll-behavior: smooth; }
+  * {
+    border-color: var(--border);
+    box-sizing: border-box;
+  }
+  html {
+    scroll-behavior: smooth;
+    overflow-x: hidden;
+    -webkit-text-size-adjust: 100%;
+  }
   body {
+    min-width: 0;
+    overflow-x: hidden;
     background-color: var(--background);
     color: var(--foreground);
     font-family: var(--font-sans);
     -webkit-font-smoothing: antialiased;
     text-rendering: optimizeLegibility;
+  }
+  img,
+  svg,
+  video,
+  canvas {
+    max-width: 100%;
+  }
+  img,
+  video {
+    height: auto;
+  }
+  input,
+  textarea,
+  select,
+  button {
+    max-width: 100%;
+  }
+  table {
+    width: 100%;
   }
   ::selection { background-color: var(--new-violet); color: var(--new-paper); }
   :focus-visible { outline: 2px solid var(--ring); outline-offset: 3px; }
@@ -135,6 +218,13 @@
 @layer utilities {
   .text-balance { text-wrap: balance; }
   .text-pretty { text-wrap: pretty; }
+
+  .scrollbar-none {
+    scrollbar-width: none;
+  }
+  .scrollbar-none::-webkit-scrollbar {
+    display: none;
+  }
 
   .new-landing {
     background: var(--new-paper);

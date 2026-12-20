@@ -18,6 +18,7 @@ import { LocaleSwitcher } from "@/components/layout/locale-switcher";
 import { PriorityNav } from "@/components/layout/priority-nav";
 import { ThemeToggle } from "@/components/layout/theme-toggle";
 import { Avatar } from "@/components/ui/avatar";
+import { MobileProfileMenu } from "@/components/layout/mobile-profile-menu";
 
 export function SiteHeader({
   locale,
@@ -31,14 +32,8 @@ export function SiteHeader({
   const navItems = [
     { href: `/${locale}`, label: dict.nav.home },
     { href: `/${locale}/feed`, label: dict.nav.feed },
-    { href: `/${locale}/challenges`, label: dict.nav.challenges },
     { href: `/${locale}/exhibitions`, label: dict.nav.exhibitions },
-    { href: `/${locale}/ambassadors`, label: dict.nav.ambassadors },
-    { href: `/${locale}/learning`, label: dict.nav.learning },
-    { href: `/${locale}/marketplace`, label: dict.nav.marketplace },
-    { href: `/${locale}/collaboration`, label: dict.nav.collaboration },
-    { href: `/${locale}/events`, label: dict.nav.events },
-    { href: `/${locale}/games`, label: dict.nav.games },
+    { href: `/${locale}/developers`, label: dict.nav.developers },
   ];
 
   const isStaff = session.roles.some((role) =>
@@ -52,7 +47,7 @@ export function SiteHeader({
 
   return (
     <header className="sticky top-0 z-40 border-b border-[var(--border)] bg-[var(--background)]/85 backdrop-blur-md">
-      <div className="mx-auto flex h-16 max-w-6xl items-center gap-3 px-4 sm:px-6">
+      <div className="mx-auto flex h-16 max-w-6xl items-center gap-1.5 px-2 sm:gap-3 sm:px-6">
         <BrandLink locale={locale} dict={dict} />
 
         <PriorityNav
@@ -81,7 +76,7 @@ export function SiteHeader({
             href={`/${locale}/search`}
             aria-label={dict.nav.search}
             title={dict.nav.search}
-            className="inline-flex size-9 items-center justify-center rounded-lg border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] transition-colors hover:bg-[var(--muted)]"
+            className="hidden size-9 items-center justify-center rounded-lg border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] transition-colors hover:bg-[var(--muted)] sm:inline-flex"
           >
             <Search className="size-4" aria-hidden="true" />
           </Link>
@@ -113,15 +108,24 @@ export function SiteHeader({
                   {session.profile.display_name}
                 </span>
               </Link>
+              <MobileProfileMenu
+                locale={locale}
+                dict={dict}
+                profile={{
+                  username: session.profile.username,
+                  display_name: session.profile.display_name,
+                  avatar_url: session.profile.avatar_url,
+                }}
+              />
               <Link
                 href={`/${locale}/settings/profile`}
                 aria-label={dict.nav.settings}
                 title={dict.nav.settings}
-                className="inline-flex size-9 items-center justify-center rounded-lg border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] transition-colors hover:bg-[var(--muted)]"
+                className="hidden size-9 items-center justify-center rounded-lg border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] transition-colors hover:bg-[var(--muted)] sm:inline-flex"
               >
                 <Settings className="size-4" aria-hidden="true" />
               </Link>
-              <form action={signOutAction}>
+              <form action={signOutAction} className="hidden sm:block">
                 <input type="hidden" name="locale" value={locale} />
                 <button
                   type="submit"
@@ -147,10 +151,11 @@ export function SiteHeader({
               </Link>
               <Link
                 href={`/${locale}/register`}
-                className={buttonVariants({ size: "sm" })}
+                aria-label={dict.nav.register}
+                className={cn(buttonVariants({ size: "sm" }), "px-2.5 sm:px-3")}
               >
                 <UserPlus className="size-3.5" aria-hidden="true" />
-                {dict.nav.register}
+                <span className="hidden min-[390px]:inline">{dict.nav.register}</span>
               </Link>
             </div>
           )}
@@ -158,7 +163,7 @@ export function SiteHeader({
       </div>
 
       <nav
-        className="flex items-center gap-1 overflow-x-auto border-t border-[var(--border)] px-4 py-1.5 lg:hidden"
+        className="scrollbar-none flex items-center gap-1 overflow-x-auto overscroll-x-contain border-t border-[var(--border)] px-2 py-1.5 sm:px-4 lg:hidden"
         aria-label={dict.nav.menu}
       >
         {navItems.map((item) => (
