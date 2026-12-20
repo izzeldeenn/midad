@@ -78,6 +78,7 @@ export const MAX_LINK_URL_LENGTH = 300;
 
 export const MAX_POST_IMAGES = 4;
 export const MAX_POST_BODY_LENGTH = 2000;
+export const MAX_POST_VIDEO_URL_LENGTH = 500;
 export const MAX_COMMENT_LENGTH = 1000;
 export const MAX_REPORT_DETAILS_LENGTH = 500;
 

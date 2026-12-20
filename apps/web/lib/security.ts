@@ -73,7 +73,8 @@ export function buildContentSecurityPolicy(options: {
     "base-uri 'self'",
     "form-action 'self'",
     "frame-ancestors 'none'",
-    "frame-src 'none'",
+    // Only allow embedded external video players from allowlisted providers.
+    "frame-src https://www.youtube-nocookie.com https://player.vimeo.com",
     "worker-src 'self' blob:",
     "manifest-src 'self'",
   ];

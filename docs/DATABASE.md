@@ -22,7 +22,8 @@ Migrations must run in order:
 14. `0014_collaboration_schema.sql` — collaboration projects, required skills, applications, members, RPCs and RLS (Phase 6).
 15. `0015_events_games_schema.sql` — community events, event media, event registrations, art game scores, leaderboard/registration RPCs, achievements and RLS (Phase 6).
 16. `0016_events_storage.sql` — private `events` bucket and storage policies.
-17. `seed.sql` — initial university/faculty/department data (artwork categories are seeded inside migration `0004`; achievements are seeded inside migrations `0008`, `0009` and `0010`).
+17. `0017_post_video_url.sql` — optional external YouTube/Vimeo `video_url` on posts, constraint and updated feed/detail RPCs.
+18. `seed.sql` — initial university/faculty/department data (artwork categories are seeded inside migration `0004`; achievements are seeded inside migrations `0008`, `0009` and `0010`).
 
 Use the Supabase SQL Editor or CLI (`supabase db push` / `supabase db reset`). Keep migrations idempotent where practical (`if not exists`, `create or replace`, `drop policy if exists`) and add new files for later changes.
 
@@ -67,7 +68,7 @@ Use the Supabase SQL Editor or CLI (`supabase db push` / `supabase db reset`). K
 
 | Table | Key columns | Notes |
 | --- | --- | --- |
-| `posts` | `id`, `user_id → profiles` (cascade), `artwork_id → artworks` (set null), `category_id → artwork_categories` (set null), `body`, `visibility privacy_level`, timestamps | Owner-only writes. Body ≤ 2000 chars (app requires text or ≥ 1 image). Trigger validates that a linked `artwork_id` belongs to the post author. Updated-at trigger. |
+| `posts` | `id`, `user_id → profiles` (cascade), `artwork_id → artworks` (set null), `category_id → artwork_categories` (set null), `body`, `video_url`, `visibility privacy_level`, timestamps | Owner-only writes. Body ≤ 2000 chars; app requires text, ≥ 1 image or a video link. `video_url` is nullable and constrained to canonical `https://` YouTube/Vimeo URLs (≤ 500 chars); video files are not stored. Trigger validates that a linked `artwork_id` belongs to the post author. Updated-at trigger. |
 | `post_media` | `id`, `post_id → posts` (cascade), `storage_path` unique, `position` | Up to 4 images enforced in the action; ordered by `position`. |
 | `comments` | `id`, `post_id → posts` (cascade), `user_id → profiles` (cascade), `body`, `created_at` | Body trimmed 1–1000 chars. Immutable (no update policy); author can delete own comment. |
 | `reactions` | `id`, `post_id → posts` (cascade), `user_id → profiles` (cascade), `kind` (`like`), `created_at` | Unique `(post_id, user_id, kind)`. |
@@ -182,8 +183,8 @@ No payments or orders are implemented in v1; buyers contact sellers through inqu
 | `validate_post_artwork_owner()` | Trigger ensuring a post's linked `artwork_id` belongs to `posts.user_id`. |
 | `can_view_post(uuid)` | True when the viewer is the post owner or the post is public/unlisted on a public profile; used by comments/post_media RLS and interaction RPCs. |
 | `can_access_post_media(text, text)` | Storage-policy helper mapping `{owner_id}/{post_id}/...` paths: owner always, or public/unlisted posts on public profiles. |
-| `get_feed_posts(integer, integer, text, text, boolean, boolean)` | Bounded feed/search RPC (limit clamped 1–30) with category filter, `following_only`, `bookmarked_only`, media JSON, counts, viewer reaction/bookmark/follow flags and linked artwork preview. |
-| `get_post_detail(uuid)` | Single-post detail RPC respecting post visibility and profile privacy; used for direct links and private previews. |
+| `get_feed_posts(integer, integer, text, text, boolean, boolean)` | Bounded feed/search RPC (limit clamped 1–30) with category filter, `following_only`, `bookmarked_only`, `video_url`, media JSON, counts, viewer reaction/bookmark/follow flags and linked artwork preview. |
+| `get_post_detail(uuid)` | Single-post detail RPC with `video_url`, respecting post visibility and profile privacy; used for direct links and private previews. |
 | `get_post_comments(uuid)` | Returns comments with author summary for a viewable post (≤ 200 rows). |
 | `search_public_profiles(text, integer, integer)` | Searches public profiles by username/display name/bio (limit clamped 1–30). |
 | `search_artworks(text, integer, integer)` | Searches viewer-visible artworks by title/description/materials/tags (limit clamped 1–30). |

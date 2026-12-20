@@ -405,11 +405,22 @@ reset role;
 set local role authenticated;
 select set_config('request.jwt.claim.sub', '11111111-1111-4111-8111-111111111111', true);
 
-insert into public.posts (id, user_id, body, visibility)
+insert into public.posts (id, user_id, body, visibility, video_url)
 values
-  ('dddddddd-0000-4000-8000-000000000001', '11111111-1111-4111-8111-111111111111', 'Alice public post', 'public'),
-  ('dddddddd-0000-4000-8000-000000000002', '11111111-1111-4111-8111-111111111111', 'Alice unlisted post', 'unlisted'),
-  ('dddddddd-0000-4000-8000-000000000003', '11111111-1111-4111-8111-111111111111', 'Alice private post', 'private');
+  ('dddddddd-0000-4000-8000-000000000001', '11111111-1111-4111-8111-111111111111', 'Alice public post', 'public', 'https://www.youtube.com/watch?v=dQw4w9WgXcQ'),
+  ('dddddddd-0000-4000-8000-000000000002', '11111111-1111-4111-8111-111111111111', 'Alice unlisted post', 'unlisted', null),
+  ('dddddddd-0000-4000-8000-000000000003', '11111111-1111-4111-8111-111111111111', 'Alice private post', 'private', null);
+select tests.expect_error(
+  $$ insert into public.posts (user_id, body, visibility, video_url)
+     values (
+       '11111111-1111-4111-8111-111111111111',
+       'Invalid video URL',
+       'public',
+       'https://example.com/video'
+     ) $$,
+  'posts_video_url_check',
+  'post video_url only accepts canonical YouTube or Vimeo links'
+);
 select tests.expect_denied(
   $$ insert into public.posts (user_id, body, visibility)
      values ('22222222-2222-4222-8222-222222222222', 'Spoofed', 'public') $$,
@@ -476,8 +487,16 @@ select tests.assert_true(
   'feed limit is clamped'
 );
 select tests.assert_true(
-  (select count(*) from public.get_post_detail('dddddddd-0000-4000-8000-000000000001')) = 1,
-  'anon can read public post detail'
+  (select count(*) from public.get_post_detail('dddddddd-0000-4000-8000-000000000001')) = 1
+  and (
+    select video_url from public.get_post_detail('dddddddd-0000-4000-8000-000000000001')
+  ) = 'https://www.youtube.com/watch?v=dQw4w9WgXcQ'
+  and (
+    select video_url
+    from public.get_feed_posts(10, 0, null, null, false, false)
+    where id = 'dddddddd-0000-4000-8000-000000000001'
+  ) = 'https://www.youtube.com/watch?v=dQw4w9WgXcQ',
+  'anon can read public post detail with its external video link'
 );
 select tests.assert_true(
   (select count(*) from public.get_post_detail('dddddddd-0000-4000-8000-000000000002')) = 1,

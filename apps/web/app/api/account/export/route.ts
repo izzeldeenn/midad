@@ -80,7 +80,7 @@ export async function GET() {
       supabase
         .from("posts")
         .select(
-          "id, artwork_id, category_id, body, visibility, created_at, updated_at, post_media(storage_path, position)",
+          "id, artwork_id, category_id, body, video_url, visibility, created_at, updated_at, post_media(storage_path, position)",
         )
         .eq("user_id", user.id)
         .order("created_at", { ascending: false }),

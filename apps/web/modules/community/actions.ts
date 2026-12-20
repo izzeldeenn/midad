@@ -125,6 +125,7 @@ async function uploadPostImages(
 
 interface ParsedPostFields {
   body: string;
+  videoUrl: string | null;
   categoryId: string | null;
   artworkId: string | null;
   visibility: "public" | "unlisted" | "private";
@@ -146,6 +147,7 @@ async function parsePostFields(
     postSchema,
     {
       body: formString(formData, "body"),
+      videoUrl: formString(formData, "videoUrl"),
       categoryId,
       artworkId,
       visibility: formString(formData, "visibility") || "public",
@@ -187,6 +189,7 @@ async function parsePostFields(
     success: true,
     data: {
       body: parsed.data.body,
+      videoUrl: parsed.data.videoUrl,
       categoryId: parsed.data.categoryId,
       artworkId: parsed.data.artworkId,
       visibility: parsed.data.visibility,
@@ -237,7 +240,11 @@ export async function createPostAction(
   }
 
   const files = collectImageFiles(formData);
-  if (parsed.data.body.length === 0 && files.length === 0) {
+  if (
+    parsed.data.body.length === 0 &&
+    files.length === 0 &&
+    !parsed.data.videoUrl
+  ) {
     return {
       status: "error",
       message: dictionaryError(dict, "post_body_required"),
@@ -254,6 +261,7 @@ export async function createPostAction(
     .insert({
       user_id: session.user.id,
       body: parsed.data.body,
+      video_url: parsed.data.videoUrl,
       category_id: parsed.data.categoryId,
       artwork_id: parsed.data.artworkId,
       visibility: parsed.data.visibility,
@@ -386,7 +394,11 @@ export async function updatePostAction(
   const removedMedia = existingMedia.filter((item) => removeIds.has(item.id));
   const newFiles = collectImageFiles(formData);
 
-  if (parsed.data.body.length === 0 && keptMedia.length + newFiles.length === 0) {
+  if (
+    parsed.data.body.length === 0 &&
+    keptMedia.length + newFiles.length === 0 &&
+    !parsed.data.videoUrl
+  ) {
     return {
       status: "error",
       message: dictionaryError(dict, "post_body_required"),
@@ -428,6 +440,7 @@ export async function updatePostAction(
     .from("posts")
     .update({
       body: parsed.data.body,
+      video_url: parsed.data.videoUrl,
       category_id: parsed.data.categoryId,
       artwork_id: parsed.data.artworkId,
       visibility: parsed.data.visibility,

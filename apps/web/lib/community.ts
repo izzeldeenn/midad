@@ -6,6 +6,7 @@ export interface RawPostRow {
   id: string;
   user_id: string;
   body: string;
+  video_url: string | null;
   visibility: PrivacyLevel;
   category_id: string | null;
   category_slug: string | null;
@@ -54,6 +55,7 @@ export interface CommunityPostView {
   id: string;
   userId: string;
   body: string;
+  videoUrl: string | null;
   visibility: PrivacyLevel;
   categorySlug: string | null;
   categoryNameAr: string | null;
@@ -151,6 +153,7 @@ export async function hydratePostViews(
       id: row.id,
       userId: row.user_id,
       body: row.body,
+      videoUrl: typeof row.video_url === "string" ? row.video_url : null,
       visibility: row.visibility,
       categorySlug: row.category_slug,
       categoryNameAr: row.category_name_ar,

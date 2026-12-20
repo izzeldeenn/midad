@@ -110,7 +110,7 @@ else
 fi
 
 csp="$(header_value "ar_home" "Content-Security-Policy")"
-for directive in "default-src 'self'" "strict-dynamic" "frame-ancestors 'none'" "object-src 'none'"; do
+for directive in "default-src 'self'" "strict-dynamic" "frame-ancestors 'none'" "object-src 'none'" "frame-src https://www.youtube-nocookie.com https://player.vimeo.com"; do
   if printf '%s' "$csp" | grep -Fq "$directive"; then
     pass "CSP includes: $directive"
   else

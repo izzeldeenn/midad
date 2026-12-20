@@ -7,6 +7,7 @@ import type { CommunityPostView } from "@/lib/community";
 import { Avatar } from "@/components/ui/avatar";
 import { FollowButton } from "@/components/community/follow-button";
 import { PostActions } from "@/components/community/post-actions";
+import { PostVideoEmbed } from "@/components/community/post-video-embed";
 
 export function PostCard({
   locale,
@@ -90,6 +91,20 @@ export function PostCard({
           <p className="whitespace-pre-line break-words text-[15px] leading-8">
             {post.body}
           </p>
+        ) : null}
+
+        {post.videoUrl ? (
+          <PostVideoEmbed
+            url={post.videoUrl}
+            labels={{
+              videoLabel: t.videoLabel,
+              videoPlay: t.videoPlay,
+              videoProviderYoutube: t.videoProviderYoutube,
+              videoProviderVimeo: t.videoProviderVimeo,
+              videoWatchOnYoutube: t.videoWatchOnYoutube,
+              videoWatchOnVimeo: t.videoWatchOnVimeo,
+            }}
+          />
         ) : null}
 
         {post.media.length > 0 ? (

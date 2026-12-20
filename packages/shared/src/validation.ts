@@ -13,6 +13,7 @@ import {
   MAX_LINK_URL_LENGTH,
   MAX_POST_BODY_LENGTH,
   MAX_POST_IMAGES,
+  MAX_POST_VIDEO_URL_LENGTH,
   MAX_COMMENT_LENGTH,
   MAX_REPORT_DETAILS_LENGTH,
   REPORT_TARGET_TYPES,
@@ -62,6 +63,7 @@ import {
   GAME_KEYS,
   MAX_GAME_SCORE,
 } from "./constants";
+import { parseVideoUrl } from "./video";
 
 const UUID_PATTERN =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
@@ -262,6 +264,18 @@ export const postSchema = z.object({
     .max(MAX_POST_BODY_LENGTH, { message: "post_body_long" })
     .optional()
     .default(""),
+  videoUrl: z
+    .string()
+    .trim()
+    .max(MAX_POST_VIDEO_URL_LENGTH, { message: "post_video_invalid" })
+    .optional()
+    .transform((value) => value || null)
+    .refine((value) => value === null || parseVideoUrl(value) !== null, {
+      message: "post_video_invalid",
+    })
+    .transform((value) =>
+      value ? (parseVideoUrl(value)?.canonicalUrl ?? null) : null,
+    ),
   categoryId: z
     .string()
     .trim()

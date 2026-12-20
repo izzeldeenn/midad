@@ -102,6 +102,7 @@ export default async function EditPostPage({
         post={{
           id: rawPost.id,
           body: rawPost.body,
+          videoUrl: rawPost.video_url,
           categoryId: rawPost.category_id,
           artworkId: rawPost.artwork_id,
           visibility: rawPost.visibility,

@@ -1,7 +1,7 @@
 "use client";
 
 import { useActionState, useRef, useState, type ChangeEvent } from "react";
-import { ImagePlus, Trash2, Undo2 } from "lucide-react";
+import { ImagePlus, Trash2, Undo2, Video } from "lucide-react";
 import {
   Alert,
   Button,
@@ -19,6 +19,7 @@ import {
   ALLOWED_IMAGE_MIME_TYPES,
   MAX_POST_BODY_LENGTH,
   MAX_POST_IMAGES,
+  MAX_POST_VIDEO_URL_LENGTH,
   type PrivacyLevel,
 } from "@midad/shared";
 import type { Locale } from "@/lib/i18n/config";
@@ -44,6 +45,7 @@ export interface PostArtworkOption {
 export interface PostFormValues {
   id: string;
   body: string;
+  videoUrl: string | null;
   categoryId: string | null;
   artworkId: string | null;
   visibility: PrivacyLevel;
@@ -248,6 +250,34 @@ export function PostForm({
                   ? v.unlistedHint
                   : v.privateHint}
             </p>
+          </Field>
+        </CardContent>
+      </Card>
+
+      <Card>
+        <CardHeader>
+          <CardTitle className="flex items-center gap-2">
+            <Video className="size-4 text-[var(--accent-strong)]" aria-hidden="true" />
+            {t.videoTitle}
+          </CardTitle>
+          <p className="text-sm leading-relaxed text-[var(--muted-foreground)]">
+            {t.videoHint}
+          </p>
+        </CardHeader>
+        <CardContent>
+          <Field label={t.videoUrl} htmlFor="post-video-url" hint={t.videoUrlHint}>
+            <Input
+              id="post-video-url"
+              name="videoUrl"
+              type="url"
+              inputMode="url"
+              dir="ltr"
+              autoComplete="off"
+              spellCheck={false}
+              defaultValue={post?.videoUrl ?? ""}
+              placeholder={t.videoUrlPlaceholder}
+              maxLength={MAX_POST_VIDEO_URL_LENGTH}
+            />
           </Field>
         </CardContent>
       </Card>
