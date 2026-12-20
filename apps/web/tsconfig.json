@@ -1,5 +1,5 @@
 {
-  "extends": "@midad/config/tsconfig.base.json",
+  "extends": "../../packages/config/tsconfig.base.json",
   "compilerOptions": {
     "plugins": [{ "name": "next" }],
     "paths": {
